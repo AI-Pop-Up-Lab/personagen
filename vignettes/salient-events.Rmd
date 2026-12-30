@@ -1,0 +1,96 @@
+---
+title: "Select memories from dated events"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Select memories from dated events}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Figure A.2 asks Command R+ to select memories relevant to a person.
+The current module sends every eligible entry in a supplied table. The
+example uses invented entries to show which documents reach the model.
+The Wikipedia retrieval design is under review.
+
+## Inspect the request offline
+
+This local client captures the messages and returns a fixed example.
+No credentials are required.
+
+```{r}
+library(personagen)
+cell <- data.frame(
+  age = "45–54", gender = "Man", race = "Black", state = "Ohio",
+  education_level = "College graduate", past_vote = "Democratic"
+)
+day <- as.Date("2026-08-31")
+events <- data.frame(
+  date = day + c(-100, -30, -5, 1),
+  state = c("US", "Ohio", "Oregon", "Ohio"),
+  text = c("Congress funded college grants.", "Ohio expanded tuition aid.",
+           "Oregon funded a rail line.", "Ohio announced a new grant.")
+)
+steps <- list(stratification_cell(), bio("I teach at a community college."),
+              salient_events(events))
+capture <- new.env()
+inspect <- function(module, prompt, system, documents) {
+  capture$user <- prompt
+  capture$system <- system
+  capture$documents <- documents
+  "I remember the expansion of tuition aid in Ohio."
+}
+reader <- generate_persona(cell, steps, day, client = inspect)
+```
+
+## Complete system message
+
+*Long lines in the display wrap at word boundaries.*
+
+```{r, include=FALSE}
+display_message <- function(text) {
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  cat("\n```text\n")
+  for (line in lines) {
+    cat(paste(strwrap(line, width = 78), collapse = "\n"), "\n", sep = "")
+  }
+  cat("```\n")
+}
+```
+
+```{r, echo=FALSE, results='asis'}
+display_message(capture$system)
+```
+
+## Complete user message
+
+```{r, echo=FALSE, results='asis'}
+display_message(capture$user)
+```
+
+## Complete evidence for this example
+
+The event client sends the title and text of each retained entry as
+structured evidence. Inspect those fields separately from the messages.
+
+```{r}
+for (doc in capture$documents) cat(doc$title, doc$text, sep = "\n")
+stopifnot(length(capture$documents) == 2)
+```
+
+National entries use `US`. Ohio is matched from the cell. The Oregon entry
+and tomorrow's announcement are excluded. The current lower bound is
+1 July 2024, immediately after the assumed June 2024 training cutoff.
+A row without eligible evidence stops before the event request.
+
+## Review a memory
+
+```{r}
+reader$salient_events
+```
+
+Check whether the memory is supported by a supplied entry and whether it
+respects the 200-word instruction. For historical work, archive dated
+Wikipedia revisions and remove information learned after the simulation
+date. An event date alone cannot identify retrospective edits. Supply
+`salient_events(value = "I remember the tuition debate.")` to hold memory
+fixed while testing another module.

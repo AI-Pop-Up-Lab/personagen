@@ -1,0 +1,14 @@
+Given your biography, and who you are as a person. Consider from the following list of URLs what media sources you would most read. Please list 5 in the form of a Python list, and rewrite the URLs completely accurately. Example output: ['source1.com', 'source2.com', 'source3.com', 'source4.com', 'source5.com']. Only list 5 sources, and only list sources that you would actually read. Do not include any other text in your response. Do not consider social desirability bias in this response, this is entirely private.
+
+Sources are:
+
+- yahoo.com
+- aol.com
+- cnn.com
+- forbes.com
+- foxnews.com
+- nypost.com
+- newsweek.com
+- thehill.com
+- breitbart.com
+- cbsnews.com

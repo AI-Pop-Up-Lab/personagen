@@ -1,0 +1,14 @@
+^.*\.docx$
+^APPENDIX.*pdf$
+^Compact.*png$
+^LICENSE\.md$
+^manual\.pdf$
+^_pkgdown\.yml$
+^\.agents$
+^\.aws$
+^\.codex$
+^REPLICATION.md$
+^prompt-review\.html$
+^AGENTS\.md$
+^vignettes/.*\.md$
+^HANDOVER\.md$

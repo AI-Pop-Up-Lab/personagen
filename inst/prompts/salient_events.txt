@@ -1,0 +1,3 @@
+Based on your biography, you will be presented with a list of events up to this date. This is what has happened in the US and your state in the past few years. Given your biography, demographics, and political activity, write a number of events that would be salient to you in answering questions about politics. Ensure they are consistent with your biography and demographic characteristics, even if it would not be socially acceptable, that is ABSOLUTELY FINE. Your response should be no longer than 200 words and be a list of the most salient events for you.
+
+Today's date is {date}. Ignore any events that have happened after this date.
