@@ -11,6 +11,58 @@ you can decide when to show it the news.
 prompts with the agreed biography edits. Several differences between the manuscript and Python draft still
 need adjudication. Describe your settings when reporting results.
 
+<br clear="right">
+
+## How a persona is built
+
+Follow one sampled row through `jonaitis2026()`. For a sample, PersonaGen
+can run several rows in parallel. The arrows show which information each
+step uses. Both the media diet and the event memories draw on the same
+profile and biography.
+
+```mermaid
+flowchart TD
+    cells["SynthFrame or another frame<br/>One sampled row per person"] --> profile["Stratification cell<br/>Demographic and voting profile"]
+    profile --> bio["LLM · First-person biography"]
+    bio --> context["Profile + biography"]
+    profile --> context
+
+    events["Supplied event log<br/>National and state entries<br/>through the simulation date"] --> memory
+    context --> memory["LLM · Salient events<br/>and personal memories"]
+    context --> diet["LLM · Media diet<br/>5 of 10 publishers"]
+    context --> prompt["System prompt<br/>Profile + biography + memories"]
+    memory --> prompt
+
+    cells --> role{"Random pathway assignment<br/>50% construction by default"}
+    role -->|Retriever| skip["Skip news exposure"]
+    role -->|Constructor| budget["Draw daily reading time<br/>Convert to a weekly article count"]
+    inventory["NewsDragger · GDELT<br/>Survey date and six prior days"] --> pool
+    diet --> pool["Match publishers and dates<br/>for constructors"]
+    pool --> draw["Sample distinct URLs uniformly"]
+    budget --> draw
+    draw --> fetch["Fetch full article text<br/>once per distinct URL"]
+
+    prompt --> person["Persona object<br/>Cell, date, prompt, diet, pathway,<br/>news and generation settings"]
+    diet --> person
+    skip --> person
+    fetch --> person
+    person --> csv["CSV · one row per person"]
+    csv -->|System prompt| chat["Conversation"]
+    csv -->|Prompt, pathway and any stories| survey["Downstream survey cognition"]
+
+    classDef source fill:#edf3fa,stroke:#456485,color:#18344c
+    classDef result fill:#d9f3ea,stroke:#267660,color:#103e34
+    classDef decision fill:#fff1d2,stroke:#ac741c,color:#563800
+    class cells,events,inventory source
+    class prompt,person,csv result
+    class role decision
+```
+
+The **system prompt** contains the profile, biography and memories.
+The **persona object** also keeps the media diet, pathway and news in
+separate fields. Only constructors draw stories. If no eligible URL
+matches a constructor's diet, generation stops for review.
+
 ## Vignettes
 
 Each guide runs offline. The model examples show the full messages for
