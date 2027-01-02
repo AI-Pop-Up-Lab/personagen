@@ -1,6 +1,4 @@
-Given your biography, and who you are as a person. Consider from the following list of URLs what media sources you would most read. Please list 5 in the form of a Python list, and rewrite the URLs completely accurately. Example output: ['source1.com', 'source2.com', 'source3.com', 'source4.com', 'source5.com']. Only list 5 sources, and only list sources that you would actually read. Do not include any other text in your response. Do not consider social desirability bias in this response, this is entirely private.
-
-Sources are:
+Choose five distinct news sources you would be most likely to read given your biography. Return only a JSON array of five domain names exactly as listed.
 
 - yahoo.com
 - aol.com

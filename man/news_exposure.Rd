@@ -24,7 +24,6 @@ articles. The default rounds ties to even, enforces a minimum of one
 and caps at the number available. An empty eligible pool stops generation for review.
 The window spans the survey date and six preceding calendar days.
 Each distinct eligible URL has equal probability without replacement.
-Retrievers bypass the draw. Without a pathway step all rows draw news.
 }
 \examples{
 pool <- data.frame(date = "2026-08-25", publisher = "cnn.com",

@@ -2,7 +2,7 @@
 #'
 #' Steps run in list order. A step sees the original cell, simulation date,
 #' and results from earlier steps. It returns one JSON-serialisable value.
-#' Include a text result in the constitution with `include = TRUE`.
+#' Include a text result in the system prompt with `include = TRUE`.
 #'
 #' @param name Unique field name, for example "occupation".
 #' @param run Function of one partially built persona.
@@ -29,18 +29,21 @@ template <- function(name) {
   paste(readLines(path, encoding = "UTF-8"), collapse = "\n")
 }
 
-profile_prompt <- function(cell, country) {
-  fields <- c("age", "race", "gender", "state", "education_level", "past_vote")
+profile_prompt <- function(cell, country, fields) {
+  if (is.null(fields)) fields <- names(cell)
+  stopifnot(is.character(fields), length(fields) > 0L, !anyDuplicated(fields))
   check_columns(cell, fields)
-  paragraphs <- strsplit(template("bio"), "\n\n", fixed = TRUE)[[1]]
-  header <- paste(paragraphs[1:2], collapse = "\n\n")
-  if (identical(country, "United States")) country <- "the United States"
-  prompt <- sub("{country}", country, header, fixed = TRUE)
-  for (field in fields) {
-    token <- sprintf("{row['%s']}", field)
-    prompt <- gsub(token, as.character(cell[[field]]), prompt, fixed = TRUE)
+  labels <- names(fields)
+  if (is.null(labels)) labels <- rep("", length(fields))
+  defaults <- gsub("_", " ", fields)
+  if (country == "United States") {
+    defaults[fields == "past_vote"] <- "2024 House of Representatives vote"
+    country <- "the United States"
   }
-  prompt
+  labels[labels == ""] <- defaults[labels == ""]
+  values <- vapply(fields, function(field) as.character(cell[[field]]), character(1))
+  paste0("You are a synthetic survey participant. You live in ", country, ".\n\n",
+         paste(labels, values, sep = ": ", collapse = "\n"))
 }
 
 check_columns <- function(x, fields) {
@@ -53,22 +56,28 @@ check_columns <- function(x, fields) {
   }
 }
 
-#' Construct the modules described by Jonaitis et al. (2026)
+#' Build a persona using modules adapted from Jonaitis et al. (2026)
 #'
-#' Figures A.1 to A.3 supply the published prompt text. A supplied value
+#' The prompts are based on Figures A.1 to A.3. A supplied value
 #' replaces the corresponding model call. Generated diets are checked against
-#' the ten listed outlets. Supplied diets can use other publisher domains.
-#' The profile uses age, race, gender, state, education_level and past_vote.
-#' See the workflow vignette for unresolved settings.
+#' the specified outlets. Every row in the full workflow gets a media diet.
 #'
-#' @param probability Probability of assignment to construction.
-#' @param country Replacement for the country placeholder in Figure A.1.
+#' @param country Country name for the profile.
+#' @param fields Character vector of demographic column names. Optional names
+#'   supply display labels. Defaults to all columns. Only selected fields
+#'   appear in the generated profile. All input columns remain in the CSV.
+#' @param country_code Two-letter country code for event selection. Supply
+#'   this explicitly for countries other than the United States.
+#' @param region_field Cell column containing a subdivision code. By default
+#'   use region if present, otherwise state. Missing regions get national events.
+#' @param cutoff Last day excluded from the start of the evidence window.
+#' @param publishers Vector of at least five distinct domains for generated diets.
+#'   Defaults to the ten domains in the bundled prompt.
 #' @param value Text for a profile, biography or memory, or a character
 #'   vector of publisher domains for a diet. NULL requests generation.
-#' @param events Data frame with date, state and text. Use "US" in state
-#'   for national events and the cell's state label for regional events.
+#' @param events NewsDragger event table, collection result or JSON Lines path.
+#'     Alternatively supply date, state (US or the cell label) and text.
 #' @param articles Dated pool from [news_pool()] or an equivalent data frame.
-#' @param probability Probability of assignment to construction.
 #' @param count Function converting daily minutes and number of eligible
 #'   articles to an integer draw size. See [news_exposure()].
 #' @return A module, or an ordered list of modules for `jonaitis2026()`.
@@ -76,11 +85,14 @@ check_columns <- function(x, fields) {
 #' steps <- list(bio("I work nights."), media_diet("cnn.com"))
 #' generate_persona(data.frame(id = 1), steps)
 #' @export
-stratification_cell <- function(value = NULL, country = "United States") {
-  persona_module("profile", function(p) {
+stratification_cell <- function(value = NULL, country = "United States", fields = NULL) {
+  step <- persona_module("profile", function(p) {
     if (!is.null(value)) return(value)
-    profile_prompt(p$cell, country)
+    profile_prompt(p$cell, country, fields)
   }, include = TRUE)
+  # Keep the application settings with the profile so later steps use the same fields.
+  step$demographics <- list(country = country, fields = fields, supplied = !is.null(value))
+  step
 }
 
 #' @rdname stratification_cell
@@ -88,16 +100,21 @@ stratification_cell <- function(value = NULL, country = "United States") {
 bio <- function(value = NULL) {
   persona_module("bio", function(p) {
     if (!is.null(value)) return(value)
-    check_columns(p$cell, "past_vote")
-    instructions <- strsplit(template("bio"), "\n\n", fixed = TRUE)[[1]]
-    instructions <- paste(instructions[-c(1, 2)], collapse = "\n\n")
-    vote <- trimws(as.character(p$cell$past_vote))
-    sentence <- if (tolower(vote) == "did not vote") {
-      "You did not vote in the 2024 House of Representatives election."
-    } else {
-      sprintf("You voted %s in the 2024 House of Representatives election.", vote)
+    instructions <- template("bio")
+    # Use the election supplement only when the application includes that vote.
+    profile <- p$settings$demographics
+    selected <- if (is.null(profile$fields)) names(p$cell) else profile$fields
+    if (identical(profile$country, "United States") && !profile$supplied &&
+        "past_vote" %in% selected) {
+      vote <- trimws(as.character(p$cell$past_vote))
+      sentence <- if (tolower(vote) == "did not vote") {
+        "You did not vote in the 2024 House of Representatives election."
+      } else {
+        sprintf("You voted %s in the 2024 House of Representatives election.", vote)
+      }
+      supplement <- sub("{vote_sentence}", sentence, template("us_vote"), fixed = TRUE)
+      instructions <- paste(instructions, supplement, sep = "\n\n")
     }
-    instructions <- sub("{vote_sentence}", sentence, instructions, fixed = TRUE)
     request_text(paste(p$profile, instructions, sep = "\n\n"))
   }, if (is.null(value)) "profile" else character(), include = TRUE)
 }
@@ -106,17 +123,28 @@ background <- function(p) paste(p$profile, p$bio, sep = "\n\n")
 
 #' @rdname stratification_cell
 #' @export
-salient_events <- function(events = NULL, value = NULL) {
+salient_events <- function(events = NULL, value = NULL, country_code = "US",
+                           region_field = NULL, cutoff = "2024-06-30") {
+  if (is.null(value)) {
+    events <- prepare_events(events, country_code)
+    cutoff <- as.Date(cutoff)
+    stopifnot(length(cutoff) == 1L, !is.na(cutoff))
+  }
   persona_module("salient_events", function(p) {
     if (!is.null(value)) return(value)
-    check_columns(events, c("date", "state", "text"))
-    check_columns(p$cell, "state")
-    day <- as.Date(as.character(events$date))
-    local <- events$state %in% c("US", as.character(p$cell$state))
-    rows <- which(local & day > as.Date("2024-06-30") & day <= p$date)
-    if (!length(rows)) stop("No eligible event documents for this state and date.")
+    field <- region_field
+    if (is.null(field)) field <- if ("region" %in% names(p$cell)) "region" else "state"
+    if (!is.null(region_field)) check_columns(p$cell, field)
+    region <- local_region(p$cell, country_code, field)
+    scope <- as.character(events$region)
+    local <- is.na(scope) | scope %in% c(region, as.character(p$cell[[field]]))
+    # A range that extends beyond the simulation could reveal future outcomes.
+    rows <- which(local & events$date > cutoff & events$end_date >= events$date &
+                    events$end_date <= p$date)
+    if (!length(rows)) stop("No eligible event documents for this location and date.")
+    scope[is.na(scope)] <- country_code
     documents <- lapply(rows, function(i) {
-      list(id = as.character(i), title = paste(day[i], events$state[i]),
+      list(id = as.character(events$event_id[i]), title = paste(events$date[i], scope[i]),
            text = as.character(events$text[i]))
     })
     prompt <- sub("{date}", as.character(p$date), template("salient_events"),
@@ -125,35 +153,52 @@ salient_events <- function(events = NULL, value = NULL) {
   }, if (is.null(value)) c("profile", "bio") else character(), include = TRUE)
 }
 
-parse_diet <- function(answer) {
-  # Parse a literal list without evaluating model output.
-  diet <- jsonlite::fromJSON(gsub("'", '"', answer, fixed = TRUE))
+default_publishers <- function() {
   lines <- strsplit(template("media_diet"), "\n", fixed = TRUE)[[1]]
-  pool <- substring(grep("^- ", lines, value = TRUE), 3)
+  substring(grep("^- ", lines, value = TRUE), 3)
+}
+
+parse_diet <- function(answer, pool) {
+  # Accept older single-quoted lists without evaluating model output.
+  diet <- jsonlite::fromJSON(gsub("'", '"', answer, fixed = TRUE))
   if (!is.character(diet) || !is.null(dim(diet)) || length(diet) != 5L ||
       anyDuplicated(diet) || !all(diet %in% pool)) {
-    stop("Expected five distinct domains from Figure A.3.")
+    stop("Expected five distinct domains from the supplied publishers.")
   }
   diet
 }
 
 #' @rdname stratification_cell
 #' @export
-media_diet <- function(value = NULL) {
+media_diet <- function(value = NULL, publishers = default_publishers()) {
+  if (is.null(value)) {
+    publishers <- unique(publishers)
+    stopifnot(is.character(publishers), length(publishers) >= 5L,
+              !anyNA(publishers), all(nzchar(trimws(publishers))))
+    instruction <- strsplit(template("media_diet"), "\n", fixed = TRUE)[[1]][1]
+    prompt <- paste(c(instruction, "", paste("-", publishers)), collapse = "\n")
+  }
   persona_module("media_diet", function(p) {
     if (!is.null(value)) {
-      stopifnot(is.character(value), !anyNA(value), all(nzchar(value)))
+      stopifnot(is.character(value), length(value) > 0L, !anyNA(value), all(nzchar(value)))
       return(value)
     }
-    request_text(template("media_diet"), background(p), parse = parse_diet)
+    request_text(prompt, background(p), parse = function(answer) parse_diet(answer, publishers))
   }, if (is.null(value)) c("profile", "bio") else character())
 }
 
 #' @rdname stratification_cell
 #' @export
 jonaitis2026 <- function(events, articles, count = weekly_count,
-                         country = "United States", probability = 0.5) {
-  check_columns(events, c("date", "state", "text"))
-  list(stratification_cell(country = country), bio(), media_diet(),
-       salient_events(events), pathway(probability), news_exposure(articles, count))
+                         country = "United States", fields = NULL,
+                         country_code = if (country == "United States") "US" else NULL,
+                         region_field = NULL, cutoff = "2024-06-30",
+                         publishers = default_publishers()) {
+  check_text(country_code)
+  list(stratification_cell(country = country, fields = fields),
+       bio(),
+       media_diet(publishers = publishers),
+       salient_events(events, country_code = country_code,
+                      region_field = region_field, cutoff = cutoff),
+       news_exposure(articles, count))
 }

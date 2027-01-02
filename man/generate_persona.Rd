@@ -52,7 +52,7 @@ Each row starts a fresh sequence. Duplicate cells remain distinct.
 Dependencies are checked before the first paid request. With multiple
 workers, rows run on socket workers while steps within a row run in order.
 The same seed gives the same local draws regardless of worker count.
-Model responses can still vary. See the workflow vignette for recovery.
+Model responses can still vary.
 }
 \examples{
 cells <- data.frame(id = 1:2, work = c("gardener", "cook"))

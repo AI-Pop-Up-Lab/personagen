@@ -15,7 +15,7 @@ news_pool(
 \arguments{
 \item{days}{Dates of GDELT inventories, including the simulation date.}
 
-\item{publishers}{Domains to keep. Defaults to Figure A.3.}
+\item{publishers}{Domains to keep. Defaults to the domains in the media diet prompt.}
 
 \item{cache}{Directory for newsdragger GDELT archives.}
 

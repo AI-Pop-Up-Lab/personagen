@@ -5,7 +5,7 @@
 #' contain later revisions, so use archived text for strict historical work.
 #'
 #' @param days Dates of GDELT inventories, including the simulation date.
-#' @param publishers Domains to keep. Defaults to Figure A.3.
+#' @param publishers Domains to keep. Defaults to the domains in the media diet prompt.
 #' @param cache Directory for newsdragger GDELT archives.
 #' @param backend Choose a newsdragger extractor or supply a function taking
 #'   a URL vector and returning one article string per URL in order.
@@ -24,8 +24,7 @@ news_pool <- function(days, publishers = NULL, cache = tempdir(),
     stop("Install AI-Pop-Up-Lab/newsdragger to download news.")
   }
   if (is.null(publishers)) {
-    lines <- strsplit(template("media_diet"), "\n", fixed = TRUE)[[1]]
-    publishers <- substring(grep("^- ", lines, value = TRUE), 3)
+    publishers <- default_publishers()
   }
   days <- sort(unique(as.Date(days)))
   stopifnot(length(days) > 0L)
@@ -101,28 +100,6 @@ needs_text <- function(a) {
   is.na(a$text) | !nzchar(trimws(a$text))
 }
 
-#' Assign a judgement pathway once for the individual
-#'
-#' The draft uses a Bernoulli draw with probability 0.5. Pass an assignment
-#' explicitly to hold it fixed. Place this step before [news_exposure()].
-#' The field stays out of the system prompt.
-#'
-#' @param probability Probability of being a constructor.
-#' @param value Optional "constructor" or "retriever" assignment.
-#' @return A module storing the pathway as a character string.
-#' @examples
-#' generate_persona(data.frame(id = 1), list(pathway()), seed = 12)$pathway
-#' @export
-pathway <- function(probability = 0.5, value = NULL) {
-  stopifnot(is.numeric(probability), length(probability) == 1L,
-            probability >= 0, probability <= 1)
-  if (!is.null(value)) value <- match.arg(value, c("constructor", "retriever"))
-  persona_module("pathway", function(p) {
-    if (!is.null(value)) return(value)
-    if (stats::runif(1) < probability) "constructor" else "retriever"
-  })
-}
-
 #' Draw a weekly reading budget and sample eligible articles
 #'
 #' Draw daily minutes once, uniformly from the integers 0 through 120.
@@ -131,7 +108,6 @@ pathway <- function(probability = 0.5, value = NULL) {
 #' and caps at the number available. An empty eligible pool stops generation for review.
 #' The window spans the survey date and six preceding calendar days.
 #' Each distinct eligible URL has equal probability without replacement.
-#' Retrievers bypass the draw. Without a pathway step all rows draw news.
 #'
 #' @param articles Pool with date, publisher, url and optional text. When supplied,
 #'   rows with missing or blank text are excluded.
@@ -158,10 +134,6 @@ news_exposure <- function(articles, count = weekly_count, minutes = NULL) {
   missing_text <- if (is.null(pool$text)) rep(FALSE, nrow(pool)) else needs_text(pool)
   by_source <- split(seq_len(nrow(pool)), pool$publisher)
   persona_module("news", function(p) {
-    if (identical(p[["pathway"]], "retriever")) {
-      return(list(status = "retriever", minutes = NA_integer_, eligible = NA_integer_,
-                  articles = pool[0, , drop = FALSE]))
-    }
     daily <- if (is.null(minutes)) sample.int(121L, 1L) - 1L else minutes
     ids <- unlist(by_source[unique(p$media_diet)], use.names = FALSE)
     source_count <- length(ids)

@@ -6,49 +6,70 @@
 \alias{salient_events}
 \alias{media_diet}
 \alias{jonaitis2026}
-\title{Construct the modules described by Jonaitis et al. (2026)}
+\title{Build a persona using modules adapted from Jonaitis et al. (2026)}
 \usage{
-stratification_cell(value = NULL, country = "United States")
+stratification_cell(value = NULL, country = "United States", fields = NULL)
 
 bio(value = NULL)
 
-salient_events(events = NULL, value = NULL)
+salient_events(
+  events = NULL,
+  value = NULL,
+  country_code = "US",
+  region_field = NULL,
+  cutoff = "2024-06-30"
+)
 
-media_diet(value = NULL)
+media_diet(value = NULL, publishers = default_publishers())
 
 jonaitis2026(
   events,
   articles,
   count = weekly_count,
   country = "United States",
-  probability = 0.5
+  fields = NULL,
+  country_code = if (country == "United States") "US" else NULL,
+  region_field = NULL,
+  cutoff = "2024-06-30",
+  publishers = default_publishers()
 )
 }
 \arguments{
 \item{value}{Text for a profile, biography or memory, or a character
 vector of publisher domains for a diet. NULL requests generation.}
 
-\item{country}{Replacement for the country placeholder in Figure A.1.}
+\item{country}{Country name for the profile.}
 
-\item{events}{Data frame with date, state and text. Use "US" in state
-for national events and the cell's state label for regional events.}
+\item{fields}{Character vector of demographic column names. Optional names
+supply display labels. Defaults to all columns. Only selected fields
+appear in the generated profile. All input columns remain in the CSV.}
+
+\item{events}{NewsDragger event table, collection result or JSON Lines path.
+Alternatively supply date, state (US or the cell label) and text.}
+
+\item{country_code}{Two-letter country code for event selection. Supply
+this explicitly for countries other than the United States.}
+
+\item{region_field}{Cell column containing a subdivision code. By default
+use region if present, otherwise state. Missing regions get national events.}
+
+\item{cutoff}{Last day excluded from the start of the evidence window.}
+
+\item{publishers}{Vector of at least five distinct domains for generated diets.
+Defaults to the ten domains in the bundled prompt.}
 
 \item{articles}{Dated pool from \code{\link[=news_pool]{news_pool()}} or an equivalent data frame.}
 
 \item{count}{Function converting daily minutes and number of eligible
 articles to an integer draw size. See \code{\link[=news_exposure]{news_exposure()}}.}
-
-\item{probability}{Probability of assignment to construction.}
 }
 \value{
 A module, or an ordered list of modules for \code{jonaitis2026()}.
 }
 \description{
-Figures A.1 to A.3 supply the published prompt text. A supplied value
+The prompts are based on Figures A.1 to A.3. A supplied value
 replaces the corresponding model call. Generated diets are checked against
-the ten listed outlets. Supplied diets can use other publisher domains.
-The profile uses age, race, gender, state, education_level and past_vote.
-See the workflow vignette for unresolved settings.
+the specified outlets. Every row in the full workflow gets a media diet.
 }
 \examples{
 steps <- list(bio("I work nights."), media_diet("cnn.com"))

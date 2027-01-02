@@ -4,7 +4,7 @@
 #' Dependencies are checked before the first paid request. With multiple
 #' workers, rows run on socket workers while steps within a row run in order.
 #' The same seed gives the same local draws regardless of worker count.
-#' Model responses can still vary. See the workflow vignette for recovery.
+#' Model responses can still vary.
 #'
 #' @param cell A single-row data frame with human-readable labels.
 #' @param cells Data frame of sampled cells, one row per individual.
@@ -43,11 +43,13 @@ generate_personas <- function(cells, modules, date = Sys.Date(),
   check_count(workers, .Machine$integer.max)
   stopifnot(workers > 0)
   fields <- c("cell", "date", "settings", "system_prompt", "id")
+  demographics <- NULL
   for (step in modules) {
     stopifnot(inherits(step, "persona_module"))
     if (step$name %in% fields) stop("Duplicate or reserved field: ", step$name)
     missing <- setdiff(step$requires, fields)
     if (length(missing)) stop(step$name, " requires an earlier ", paste(missing, collapse = ", "))
+    if (step$name == "profile") demographics <- step$demographics
     fields <- c(fields, step$name)
   }
 
@@ -66,7 +68,7 @@ generate_personas <- function(cells, modules, date = Sys.Date(),
     set.seed(seed)
   }
   seeds <- sample.int(.Machine$integer.max, nrow(cells))
-  job <- list(cells = cells, date = date, modules = modules, client = client,
+  job <- list(cells = cells, demographics = demographics, date = date, modules = modules, client = client,
               checkpoint = checkpoint, seeds = seeds)
   rows <- seq_len(nrow(cells))
   if (workers == 1L) return(lapply(rows, build_row, job = job))
@@ -88,6 +90,7 @@ worker_row <- function(i) build_row(i, get("job", envir = globalenv()))
 build_row <- function(i, job) {
   cell <- job$cells[i, , drop = FALSE]
   settings <- list(seed = job$seeds[i], client = attr(job$client, "settings"),
+                   demographics = job$demographics,
                    modules = vapply(job$modules, function(m) m$name, character(1)))
   p <- list(id = i, cell = cell, date = job$date, settings = settings,
             system_prompt = "")
@@ -140,7 +143,7 @@ check_text <- function(x) {
   }
 }
 
-#' Extract the persona constitution
+#' Combine the included text fields into a system prompt
 #'
 #' @param x A persona.
 #' @return Text from included modules in execution order, separated by blank

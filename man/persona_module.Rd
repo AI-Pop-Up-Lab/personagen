@@ -21,7 +21,7 @@ A module for \code{\link[=generate_persona]{generate_persona()}}.
 \description{
 Steps run in list order. A step sees the original cell, simulation date,
 and results from earlier steps. It returns one JSON-serialisable value.
-Include a text result in the constitution with \code{include = TRUE}.
+Include a text result in the system prompt with \code{include = TRUE}.
 }
 \examples{
 job <- persona_module("job", function(p) p$cell$occupation,

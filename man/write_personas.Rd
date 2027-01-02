@@ -2,7 +2,7 @@
 % Please edit documentation in R/export.R
 \name{write_personas}
 \alias{write_personas}
-\title{Export personae with the complete text of selected articles}
+\title{Write one CSV row per persona}
 \usage{
 write_personas(x, file)
 }
@@ -15,13 +15,14 @@ write_personas(x, file)
 The file path, invisibly.
 }
 \description{
-Text fields are ordinary CSV strings. Nested fields such as cell,
-settings, media_diet and news use JSON. Read news with
-\code{jsonlite::fromJSON(row$news)} and inspect its articles component.
+Input columns have a \code{cell_} prefix. Text modules keep their own names,
+even when included in \code{system_prompt}. Outlets and article rows are
+numbered in draw order. Shorter rows have blank trailing fields.
+Settings and structured custom module results use JSON.
 }
 \examples{
 p <- generate_persona(data.frame(id = 4), list(bio("I teach maths.")))
 path <- tempfile(fileext = ".csv")
 write_personas(p, path)
-read.csv(path)$system_prompt
+read.csv(path)$bio
 }

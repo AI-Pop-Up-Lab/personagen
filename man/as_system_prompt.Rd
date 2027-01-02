@@ -2,7 +2,7 @@
 % Please edit documentation in R/generate.R
 \name{as_system_prompt}
 \alias{as_system_prompt}
-\title{Extract the persona constitution}
+\title{Combine the included text fields into a system prompt}
 \usage{
 as_system_prompt(x)
 }
@@ -14,7 +14,7 @@ Text from included modules in execution order, separated by blank
 lines. News and media diet remain separate by default.
 }
 \description{
-Extract the persona constitution
+Combine the included text fields into a system prompt
 }
 \examples{
 p <- generate_persona(data.frame(id = 5), list(bio("I run a bakery.")))

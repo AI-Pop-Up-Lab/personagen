@@ -76,7 +76,7 @@ azure_client <- function(chat_url = Sys.getenv("AZURE_CHAT_URL"),
     body <- list(messages = messages)
     if (grounded) {
       body$documents <- lapply(documents, function(doc) {
-        list(data = list(title = doc$title, snippet = doc$text))
+        list(id = doc$id, data = list(title = doc$title, snippet = doc$text))
       })
       req <- httr2::req_auth_bearer_token(req, key)
     } else {
