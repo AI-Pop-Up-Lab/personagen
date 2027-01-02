@@ -5,3 +5,4 @@
 ^CITATION\.cff$
 ^manual\.pdf$
 ^vignettes/.*\.md$
+^HANDOVER\.md$
