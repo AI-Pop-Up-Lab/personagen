@@ -42,3 +42,12 @@ local_region <- function(cell, country_code, region_field) {
   }
   region
 }
+
+# Temporary baseline. Replace this function with a validated retrieval model.
+# Draw the size first so zero and the full catalogue are equally likely.
+select_events <- function(rows) {
+  n <- length(rows)
+  if (!n) return(integer())
+  size <- sample.int(n + 1L, 1L) - 1L
+  rows[sample.int(n, size)]
+}

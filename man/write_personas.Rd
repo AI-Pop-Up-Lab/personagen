@@ -2,27 +2,43 @@
 % Please edit documentation in R/export.R
 \name{write_personas}
 \alias{write_personas}
-\title{Write one CSV row per persona}
+\title{Write one persona per JSON Lines record or CSV row}
 \usage{
-write_personas(x, file)
+write_personas(x, file, format = NULL)
 }
 \arguments{
 \item{x}{One persona or the result of \code{\link[=generate_personas]{generate_personas()}}.}
 
-\item{file}{Destination CSV path.}
+\item{file}{Destination path. A .csv suffix selects CSV by default.}
+
+\item{format}{Either "jsonl" (default for all other paths) or "csv".}
 }
 \value{
 The file path, invisibly.
 }
 \description{
-Input columns have a \code{cell_} prefix. Text modules keep their own names,
-even when included in \code{system_prompt}. Outlets and article rows are
-numbered in draw order. Shorter rows have blank trailing fields.
-Settings and structured custom module results use JSON.
+JSON Lines schema 1.0 keeps demographics, profile, biography, event memories,
+media diet, news exposure and settings separate. Omitted modules have no
+field. Custom results live under \code{custom}. The assembled prompt stays in R.
+The array \code{event_memories.event_ids} identifies assigned evidence, which
+may differ from recalled events. Supplied memories have null IDs.
 }
+\details{
+CSV prefixes input columns with \code{cell_} and keeps module names. Outlets
+and articles are numbered in draw order. Shorter rows have blank trailing
+fields. Settings, event IDs and structured custom values use JSON.
+}
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 p <- generate_persona(data.frame(id = 4), list(bio("I teach maths.")))
-path <- tempfile(fileext = ".csv")
+path <- tempfile(fileext = ".jsonl")
 write_personas(p, path)
-read.csv(path)$bio
+jsonlite::fromJSON(readLines(path)[1])$biography
+write_personas(p, tempfile(fileext = ".csv"))
 }

@@ -19,6 +19,7 @@
 #'   with unchanged inputs, modules and client. Supply an explicit seed.
 #' @return A persona or an ordered list of personae. Each holds the input
 #'   cell, date, module results, generation settings and system prompt.
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' cells <- data.frame(id = 1:2, work = c("gardener", "cook"))
 #' work <- persona_module("work", function(p) paste("I am a", p$cell$work),
@@ -42,13 +43,14 @@ generate_personas <- function(cells, modules, date = Sys.Date(),
             !is.na(date), is.function(client), is.list(modules), length(modules) > 0L)
   check_count(workers, .Machine$integer.max)
   stopifnot(workers > 0)
-  fields <- c("cell", "date", "settings", "system_prompt", "id")
-  demographics <- NULL
+  fields <- c("cell", "date", "settings", "system_prompt", "id", "event_ids")
+  demographics <- event_selection <- NULL
   for (step in modules) {
     stopifnot(inherits(step, "persona_module"))
     if (step$name %in% fields) stop("Duplicate or reserved field: ", step$name)
     missing <- setdiff(step$requires, fields)
     if (length(missing)) stop(step$name, " requires an earlier ", paste(missing, collapse = ", "))
+    if (step$name == "salient_events") event_selection <- step$event_selection
     if (step$name == "profile") demographics <- step$demographics
     fields <- c(fields, step$name)
   }
@@ -68,7 +70,8 @@ generate_personas <- function(cells, modules, date = Sys.Date(),
     set.seed(seed)
   }
   seeds <- sample.int(.Machine$integer.max, nrow(cells))
-  job <- list(cells = cells, demographics = demographics, date = date, modules = modules, client = client,
+  job <- list(cells = cells, demographics = demographics, event_selection = event_selection,
+              date = date, modules = modules, client = client,
               checkpoint = checkpoint, seeds = seeds)
   rows <- seq_len(nrow(cells))
   if (workers == 1L) return(lapply(rows, build_row, job = job))
@@ -90,6 +93,7 @@ worker_row <- function(i) build_row(i, get("job", envir = globalenv()))
 build_row <- function(i, job) {
   cell <- job$cells[i, , drop = FALSE]
   settings <- list(seed = job$seeds[i], client = attr(job$client, "settings"),
+                   event_selection = job$event_selection,
                    demographics = job$demographics,
                    modules = vapply(job$modules, function(m) m$name, character(1)))
   p <- list(id = i, cell = cell, date = job$date, settings = settings,
@@ -113,6 +117,15 @@ build_row <- function(i, job) {
   for (step in job$modules) {
     tryCatch({
       value <- step$run(p)
+      if (inherits(value, "event_selection")) {
+        p$event_ids <- value$ids
+        value <- value$memory
+        if (!length(p$event_ids)) {
+          # No evidence means no model request and no addition to the prompt.
+          p[[step$name]] <- ""
+          next
+        }
+      }
       if (inherits(value, "persona_request")) {
         reply <- job$client(step$name, value$prompt, value$system, value$documents)
         check_text(reply)
@@ -148,6 +161,7 @@ check_text <- function(x) {
 #' @param x A persona.
 #' @return Text from included modules in execution order, separated by blank
 #'   lines. News and media diet remain separate by default.
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' p <- generate_persona(data.frame(id = 5), list(bio("I run a bakery.")))
 #' as_system_prompt(p)

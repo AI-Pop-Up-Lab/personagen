@@ -54,6 +54,13 @@ workers, rows run on socket workers while steps within a row run in order.
 The same seed gives the same local draws regardless of worker count.
 Model responses can still vary.
 }
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 cells <- data.frame(id = 1:2, work = c("gardener", "cook"))
 work <- persona_module("work", function(p) paste("I am a", p$cell$work),

@@ -1,21 +1,24 @@
 # PersonaGen <img src="man/figures/logo.png" align="right" width="130" alt="PersonaGen robot logo">
 
+> **Temporary event selection.** Replace the random sampler with a validated
+> retrieval model before studying recall. See the [event selection vignette](vignettes/event-selection.Rmd).
+
 PersonaGen builds one synthetic survey participant per input row. Each person
-in the full workflow gets a biography, a media diet, memories and a sample of
-news stories. A separate cognition package assigns judgment and answers questions.
+in the full workflow gets a biography, a media diet, event memories and a sample of
+news stories. The downstream cognition package chooses how to combine these
+components into prompts, assigns judgment and answers questions.
 
 ```mermaid
 flowchart LR
   cells[Selected demographics] --> profile[Profile]
   profile --> bio[Biography]
   bio --> diet[Media diet]
-  bio --> memory[Memories]
-  events[NewsDragger Wikipedia events] --> memory
+  bio --> memory[Event memories]
+  events[NewsDragger catalogue] --> draw[Temporary random subset per person] --> memory
   diet --> news[Weekly reading sample]
   stories[NewsDragger articles] --> news
-  profile & bio & memory --> prompt[System prompt]
-  cells & profile & bio & diet & memory & news & prompt --> csv[One CSV row per person]
-  csv --> cognition[Downstream cognition]
+  cells & profile & bio & diet & memory & news --> jsonl[JSON Lines · one record per person]
+  jsonl --> cognition[Downstream cognition]
 ```
 
 ## Try it offline
@@ -37,8 +40,9 @@ steps <- list(
   news_exposure(articles)
 )
 people <- generate_personas(cells, steps, day, seed = 12)
-as.data.frame(people[[1]])
-write_personas(people, "people.csv")
+write_personas(people, "people.jsonl")
+first <- jsonlite::fromJSON(readLines("people.jsonl", n = 1), simplifyVector = FALSE)
+first$event_memories$text
 ```
 
 ## Configure a study
@@ -82,10 +86,15 @@ file from `write_wiki_events()`. Keep the source data with attribution and
 revision links. For small studies a table of `date`, `state` and `text` also
 works. Use the country code for national rows.
 
-The memory step passes all matching national and regional events after
-`cutoff` (default 2024-06-30) through the simulation day. It skips uncertain
-dates, unfinished ranges and duplicate NewsDragger IDs. No matches stop the
-run. There is no relevance ranking yet. Event dates alone cannot rule out
+**Temporary sampler.** For each person, keep national and matching regional
+events after `cutoff` (default 2024-06-30) through the simulation day. Exclude
+uncertain dates, unfinished ranges and duplicate NewsDragger IDs. With N
+eligible events, choose a count uniformly from 0 through N and sample that
+many without replacement. A zero draw or empty eligible catalogue leaves
+the event memories field blank and skips the event request. Supplied event memories bypass this
+step. Relevance ranking remains open.
+
+Event dates alone cannot rule out
 later edits. Use archived revisions and article text for historical studies.
 
 Each reader draws 0–120 daily minutes. The default weekly story count is
@@ -107,14 +116,39 @@ Model responses can vary. To resume, reuse a dedicated `checkpoint` directory
 with the same seed and unchanged inputs. Start a new directory after changes
 to data, prompts, models or modules.
 
+### JSON Lines for downstream cognition
+
+`write_personas()` defaults to JSON Lines. Each UTF-8 line is one complete
+record, so a reader can process a population one person at a time. Both
+exports exclude the assembled system prompt. Modules you skip have no field.
+
+| JSON field | Contents |
+|---|---|
+| `schema_version`, `id`, `date` | Schema "1.0", row number and ISO simulation date |
+| `demographics` | All original input fields, including any input ID |
+| `profile`, `biography` | Independent text components |
+| `event_memories` | `text` and assigned `event_ids`. An empty draw gives `[]`. Supplied text gives `null` IDs |
+| `media_diet` | Array of publisher domains |
+| `news_exposure` | `daily_minutes`, `eligible`, `status` and an `articles` array with full text and source fields |
+| `custom`, `settings` | Extra modules keyed by name, and generation metadata |
+
+The temporary random event sampler needs a validated replacement. Keep
+the source catalogue alongside the records to look up evidence IDs.
+
+### Optional CSV for analysis
+
+Use `write_personas(people, "people.csv")` for a flat table. An explicit
+`format = "csv"` or `format = "jsonl"` overrides the filename. For existing
+scripts writing CSV to extensionless paths, add `format = "csv"`.
+
 | CSV fields | Contents |
 |---|---|
 | `id`, `date`, `cell_*` | Row number, simulation day and every original input field |
-| `profile`, `bio`, `salient_events` | Independent text components |
+| `event_count`, `event_ids` | Temporary random draw size and IDs as a JSON array, for catalogue runs |
+| `profile`, `bio`, `salient_events` | Profile, biography and event memories |
 | `media_diet_1`, `media_diet_2`, … | One domain per column |
 | `news_minutes`, `news_eligible`, `news_count`, `news_status` | Daily time, available and selected counts, draw status |
 | `article_1_text`, `article_1_url`, … | Each article field by draw position, blank when absent |
-| `system_prompt` | Included text joined with blank lines |
 | `settings` | Generation metadata as JSON |
 
 Custom modules get their own columns. Structured custom values use JSON.

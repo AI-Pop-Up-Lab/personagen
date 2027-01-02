@@ -23,6 +23,13 @@ Steps run in list order. A step sees the original cell, simulation date,
 and results from earlier steps. It returns one JSON-serialisable value.
 Include a text result in the system prompt with \code{include = TRUE}.
 }
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 job <- persona_module("job", function(p) p$cell$occupation,
                       include = TRUE)

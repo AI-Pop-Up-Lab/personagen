@@ -16,6 +16,13 @@ lines. News and media diet remain separate by default.
 \description{
 Combine the included text fields into a system prompt
 }
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 p <- generate_persona(data.frame(id = 5), list(bio("I run a bakery.")))
 as_system_prompt(p)

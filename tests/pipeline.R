@@ -20,9 +20,9 @@ offline <- function(module, prompt, system, documents) {
       "I work in a library."
     },
     salient_events = {
-      stopifnot(length(documents) == 2, documents[[1]]$text == "National",
+      stopifnot(length(documents) %in% 1:2,
                 grepl("2026-08-31", prompt))
-      documents[[2]]$text
+      paste(vapply(documents, function(d) d$text, ""), collapse = " ")
     },
     media_diet = "['cnn.com', 'aol.com', 'forbes.com', 'yahoo.com', 'nypost.com']"
   )
@@ -32,13 +32,14 @@ steps <- jonaitis2026(events, pool, rule)
 steps[[5]] <- news_exposure(pool, rule, 15)
 a <- generate_personas(cells, steps, day, offline, seed = 12)
 b <- generate_personas(cells, steps, day, offline, workers = 2, seed = 12)
-stopifnot(identical(a, b), a[[1]]$salient_events == "West",
-          a[[2]]$salient_events == "East", a[[1]]$news$eligible == 1,
+stopifnot(identical(a, b), !grepl("East", a[[1]]$salient_events),
+          !grepl("West", a[[2]]$salient_events), a[[1]]$news$eligible == 1,
           !grepl("quote", as_system_prompt(a[[1]])))
-path <- tempfile()
+path <- tempfile(fileext = ".csv")
 write_personas(a, path)
 rows <- read.csv(path)
-stopifnot(nrow(rows) == 2, rows$system_prompt[1] == as_system_prompt(a[[1]]),
+stopifnot(nrow(rows) == 2, !"system_prompt" %in% names(rows),
+          !"system_prompt" %in% names(as.data.frame(a[[1]])),
           rows$article_1_text[1] == pool$text[1])
 
 empty <- list(media_diet("absent.org"), news_exposure(pool, rule, 0))
@@ -121,8 +122,9 @@ stopifnot(fails(generate_personas(cells[c(1, 2, 1), ], bad, day, workers = 2,
 # Joining text for a model must leave every component accessible downstream.
 stopifnot(identical(rows$cell_state, cells$state), all(rows$bio == "I work in a library."),
           all(rows$media_diet_5 == "nypost.com"), all(rows$news_minutes == 15),
-          identical(rows$salient_events, c("West", "East")),
-          all(grepl(rows$profile[1], rows$system_prompt[1], fixed = TRUE)))
+          identical(rows$salient_events, vapply(a, function(p) p$salient_events, "")),
+          identical(rows$profile[1], a[[1]]$profile),
+          grepl(rows$profile[1], as_system_prompt(a[[1]]), fixed = TRUE))
 mixed <- generate_personas(cells, list(media_diet("cnn.com"),
   news_exposure(week, minutes = 15)), day)
 mixed[[1]]$news$articles <- mixed[[1]]$news$articles[1, ]
@@ -144,7 +146,7 @@ client <- function(module, prompt, system, documents) {
   if (module == "bio") stopifnot(grepl("Language: Dutch", prompt))
   if (module == "media_diet") return(as.character(jsonlite::toJSON(domains)))
   if (module == "salient_events") {
-    stopifnot(identical(vapply(documents, function(d) d$id, ""), c("a", "b")))
+    stopifnot(all(vapply(documents, function(d) d$id, "") %in% c("a", "b")))
   }
   "Offline response"
 }
@@ -170,3 +172,64 @@ if (requireNamespace("newsdragger", quietly = TRUE)) {
   }
   generate_persona(data.frame(state = "South Carolina"), steps, day, check_snapshot)
 }
+
+# Exercise both endpoints and the intermediate draw without any network calls.
+steps <- list(stratification_cell(), bio("I work locally."), salient_events(events))
+sample_cells <- cells[rep(1, 40), ]
+draws <- generate_personas(sample_cells, steps, day, offline, seed = 17)
+sizes <- vapply(draws, function(p) length(p$event_ids), integer(1))
+stopifnot(setequal(sizes, 0:2))
+path <- tempfile(fileext = ".csv")
+write_personas(draws, path)
+csv <- read.csv(path)
+stopifnot(identical(csv$event_count, sizes))
+for (i in seq_along(draws)) {
+  p <- draws[[i]]
+  ids <- p$event_ids
+  stopifnot(!anyDuplicated(ids), all(ids %in% c("1", "2")),
+            identical(csv$event_ids[i], as.character(jsonlite::toJSON(ids))),
+            identical(p$salient_events, paste(events$text[as.integer(ids)], collapse = " ")))
+  if (!length(ids)) stopifnot(p$system_prompt == paste(p$profile, p$bio, sep = "\n\n"))
+}
+steps[[3]] <- salient_events(events[4, ])
+no_events <- generate_persona(cells[1, ], steps, day, function(...) stop("Unexpected call"))
+stopifnot(identical(no_events$event_ids, character()), no_events$salient_events == "")
+steps[[3]] <- salient_events(value = "Provided memory")
+fixed <- generate_persona(cells[1, ], steps, day)
+stopifnot(is.null(fixed$event_ids), fixed$salient_events == "Provided memory",
+          fixed$settings$event_selection == "supplied",
+          no_events$settings$event_selection == "temporary_random_v1")
+
+# Read JSON without simplification to distinguish arrays from scalar strings.
+records <- function(x) {
+  file <- tempfile()
+  write_personas(x, file)
+  lines <- readLines(file, encoding = "UTF-8")
+  lapply(lines, jsonlite::fromJSON, simplifyVector = FALSE)
+}
+json <- records(a)
+first <- json[[1]]
+stopifnot(length(json) == 2, first$schema_version == "1.0",
+          identical(first$date, as.character(day)), first$demographics$age == 42,
+          first$profile == a[[1]]$profile, first$biography == a[[1]]$bio,
+          first$event_memories$text == a[[1]]$salient_events,
+          first$news_exposure$articles[[1]]$text == pool$text[1],
+          first$news_exposure$articles[[1]]$url == pool$url[1],
+          first$news_exposure$daily_minutes == 15, length(first$media_diet) == 5,
+          !"system_prompt" %in% names(first))
+assigned <- records(draws)
+for (i in seq_along(draws)) {
+  stopifnot(identical(assigned[[i]]$event_memories$event_ids, as.list(draws[[i]]$event_ids)))
+}
+supplied <- records(fixed)[[1]]$event_memories
+stopifnot("event_ids" %in% names(supplied), is.null(supplied$event_ids))
+extra <- persona_module("biography", function(p) list(language = "café", score = 2))
+minimal <- generate_persona(data.frame(key = "001"), list(media_diet("cnn.com"),
+  news_exposure(pool, count = function(m, n) 0), extra), day)
+pair <- records(list(minimal, fixed))
+stopifnot(identical(pair[[1]]$media_diet, list("cnn.com")),
+          identical(pair[[1]]$news_exposure$articles, list()),
+          pair[[1]]$demographics$key == "001", pair[[1]]$custom$biography$language == "café",
+          !"biography" %in% names(pair[[1]]), !"media_diet" %in% names(pair[[2]]))
+write_personas(a, path, format = "jsonl")
+stopifnot(length(readLines(path)) == 2, jsonlite::validate(readLines(path)[1]))

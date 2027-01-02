@@ -34,6 +34,13 @@ Fetch each distinct eligible URL once. Review failures in the error
 column. GDELT dates measure observation time in UTC. Live pages can
 contain later revisions, so use archived text for strict historical work.
 }
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 \dontrun{
 pool <- news_pool(as.Date("2026-08-26"), backend = "xml2")

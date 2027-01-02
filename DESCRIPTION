@@ -1,19 +1,21 @@
 Package: personagen
 Type: Package
 Title: Build Synthetic Survey Personae and Sample Their News
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person("Roberto", "Cerina", email = "51832016+robertocerinaprojects@users.noreply.github.com",
            role = c("aut", "cre")),
     person("Danielius", "Jonaitis", role = "aut"))
 Description: Build individual survey personae from sampled population cells.
     Combine generated and supplied biographies, event memories and media
-    preferences. Export demographics, module outputs and full stories in separate columns.
+    preferences. Export demographics, module outputs and full stories as JSON Lines or CSV.
+    Random event assignment is temporary and requires a validated replacement.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: httr2, jsonlite, parallel, datasets
-Suggests: newsdragger (>= 0.5.0)
+VignetteBuilder: knitr
+Suggests: knitr, rmarkdown, newsdragger (>= 0.5.0)
 Remotes: AI-Pop-Up-Lab/newsdragger
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1

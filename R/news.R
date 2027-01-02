@@ -13,6 +13,7 @@
 #' @param country GDELT location filter passed to newsdragger.
 #' @return Data frame with date, publisher, url, headline and optional text and retrieval
 #'   metadata. Save this once and reuse across a sample.
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' \dontrun{
 #' pool <- news_pool(as.Date("2026-08-26"), backend = "xml2")
@@ -63,6 +64,7 @@ download_pool <- function(pool, backend) {
 #' @param backend A newsdragger backend or a function accepting a vector
 #'   of URLs and returning text in that order.
 #' @return The input personae with retrieved text and errors attached.
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' inventory <- data.frame(date = "2026-08-25", publisher = "cnn.com",
 #'                         url = "https://example.org/a")
@@ -114,6 +116,7 @@ needs_text <- function(a) {
 #' @param count Function of daily minutes and available story count.
 #' @param minutes Optional fixed daily minutes for a controlled comparison.
 #' @return A module storing minutes, eligible count and selected article rows.
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' pool <- data.frame(date = "2026-08-25", publisher = "cnn.com",
 #'                    url = "https://example.org/a", text = "Local report.")

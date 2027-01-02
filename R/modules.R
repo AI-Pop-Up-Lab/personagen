@@ -9,6 +9,7 @@
 #' @param requires Names of earlier fields needed by this step.
 #' @param include Append this step's text to the system prompt?
 #' @return A module for [generate_persona()].
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' job <- persona_module("job", function(p) p$cell$occupation,
 #'                       include = TRUE)
@@ -62,10 +63,15 @@ check_columns <- function(x, fields) {
 #' replaces the corresponding model call. Generated diets are checked against
 #' the specified outlets. Every row in the full workflow gets a media diet.
 #'
+#' For each persona, draw a uniform count from zero through the eligible
+#' catalogue size, then sample that many events without replacement.
+#' An empty selection skips the request for event memories and leaves the text blank.
+#' Supplying an event memory directly bypasses selection.
+#'
 #' @param country Country name for the profile.
 #' @param fields Character vector of demographic column names. Optional names
 #'   supply display labels. Defaults to all columns. Only selected fields
-#'   appear in the generated profile. All input columns remain in the CSV.
+#'   appear in the generated profile. All input columns remain in both exports.
 #' @param country_code Two-letter country code for event selection. Supply
 #'   this explicitly for countries other than the United States.
 #' @param region_field Cell column containing a subdivision code. By default
@@ -73,7 +79,7 @@ check_columns <- function(x, fields) {
 #' @param cutoff Last day excluded from the start of the evidence window.
 #' @param publishers Vector of at least five distinct domains for generated diets.
 #'   Defaults to the ten domains in the bundled prompt.
-#' @param value Text for a profile, biography or memory, or a character
+#' @param value Text for a profile, biography or event memory, or a character
 #'   vector of publisher domains for a diet. NULL requests generation.
 #' @param events NewsDragger event table, collection result or JSON Lines path.
 #'     Alternatively supply date, state (US or the cell label) and text.
@@ -81,6 +87,7 @@ check_columns <- function(x, fields) {
 #' @param count Function converting daily minutes and number of eligible
 #'   articles to an integer draw size. See [news_exposure()].
 #' @return A module, or an ordered list of modules for `jonaitis2026()`.
+#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' steps <- list(bio("I work nights."), media_diet("cnn.com"))
 #' generate_persona(data.frame(id = 1), steps)
@@ -130,7 +137,7 @@ salient_events <- function(events = NULL, value = NULL, country_code = "US",
     cutoff <- as.Date(cutoff)
     stopifnot(length(cutoff) == 1L, !is.na(cutoff))
   }
-  persona_module("salient_events", function(p) {
+  step <- persona_module("salient_events", function(p) {
     if (!is.null(value)) return(value)
     field <- region_field
     if (is.null(field)) field <- if ("region" %in% names(p$cell)) "region" else "state"
@@ -141,7 +148,11 @@ salient_events <- function(events = NULL, value = NULL, country_code = "US",
     # A range that extends beyond the simulation could reveal future outcomes.
     rows <- which(local & events$date > cutoff & events$end_date >= events$date &
                     events$end_date <= p$date)
-    if (!length(rows)) stop("No eligible event documents for this location and date.")
+    rows <- select_events(rows)
+    # Keep the evidence IDs separate from the model's account of what it recalls.
+    selection <- list(ids = as.character(events$event_id[rows]), memory = "")
+    class(selection) <- "event_selection"
+    if (!length(rows)) return(selection)
     scope[is.na(scope)] <- country_code
     documents <- lapply(rows, function(i) {
       list(id = as.character(events$event_id[i]), title = paste(events$date[i], scope[i]),
@@ -149,8 +160,11 @@ salient_events <- function(events = NULL, value = NULL, country_code = "US",
     })
     prompt <- sub("{date}", as.character(p$date), template("salient_events"),
                   fixed = TRUE)
-    request_text(prompt, background(p), documents)
+    selection$memory <- request_text(prompt, background(p), documents)
+    selection
   }, if (is.null(value)) c("profile", "bio") else character(), include = TRUE)
+  step$event_selection <- if (is.null(value)) "temporary_random_v1" else "supplied"
+  step
 }
 
 default_publishers <- function() {

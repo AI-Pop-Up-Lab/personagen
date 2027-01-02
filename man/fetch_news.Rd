@@ -20,6 +20,13 @@ Use after drawing from an inventory without text. Existing text is
 preserved. Retry failures by running the function again on its result.
 Check each reader's news$articles$error before exporting.
 }
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 inventory <- data.frame(date = "2026-08-25", publisher = "cnn.com",
                         url = "https://example.org/a")

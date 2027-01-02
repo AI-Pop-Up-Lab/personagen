@@ -25,6 +25,13 @@ and caps at the number available. An empty eligible pool stops generation for re
 The window spans the survey date and six preceding calendar days.
 Each distinct eligible URL has equal probability without replacement.
 }
+\section{Temporary event selection}{
+
+\strong{Replace random event assignment with a validated retrieval model before
+using it to study recall.} The current sampler ignores personal relevance.
+See \code{vignette("event-selection", package = "personagen")}.
+}
+
 \examples{
 pool <- data.frame(date = "2026-08-25", publisher = "cnn.com",
                    url = "https://example.org/a", text = "Local report.")
