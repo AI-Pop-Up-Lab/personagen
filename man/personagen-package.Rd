@@ -7,7 +7,8 @@
 \title{Build synthetic survey personae}
 \description{
 Start with \code{\link[=generate_persona]{generate_persona()}} for one row or \code{\link[=generate_personas]{generate_personas()}}
-for a sample. Choose steps with \code{\link[=jonaitis2026]{jonaitis2026()}} or \code{\link[=persona_module]{persona_module()}}.
+for a sample. Use \code{\link[=jonaitis2026]{jonaitis2026()}} for the US-only preset or assemble
+individual modules for other studies.
 Export personas and full stories as JSON Lines with \code{\link[=write_personas]{write_personas()}}.
 }
 \section{Citation}{

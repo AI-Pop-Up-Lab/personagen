@@ -3,21 +3,26 @@
 
 ## Prepare two people and their evidence
 
-`jonaitis2026()` combines the five built-in modules. The example uses
-fictional inputs, a fixed simulation day and a local client. It
-exercises the complete sequence without sending data to a service.
+Jonaitis mode (`jonaitis2026()`) currently supports US studies only. It
+combines the five built-in modules. For other countries, assemble the
+individual modules with the appropriate country, region and publishers.
+The example uses fictional inputs and a local client. Including
+`past_vote` in the profile activates the voting history questions. The
+two rows show how the wording changes for a voter and a nonvoter.
 
 ``` r
 library(personagen)
 day <- as.Date("2025-03-15")
-cells <- data.frame(panel_id = c("A", "B"), state = c("Oregon", "Ohio"))
+cells <- data.frame(panel_id = c("A", "B"), state = c("Oregon", "Ohio"),
+                    past_vote = c("Democratic", "Did not vote"))
 events <- data.frame(date = day - 1:3, state = c("US", "Oregon", "Ohio"),
                      text = c("a rail strike", "a market reopening", "a flood"))
 sources <- paste0(letters[1:5], ".example")
 articles <- data.frame(date = day - 0:4, publisher = sources,
                        url = paste0("https://", sources, "/news"),
                        text = paste("Local report", 1:5))
-steps <- jonaitis2026(events, articles, fields = "state", publishers = sources)
+steps <- jonaitis2026(events, articles, fields = c("state", "past_vote"),
+                      publishers = sources)
 vapply(steps, function(step) step$name, "")
 ```
 
@@ -69,21 +74,45 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
+    ## House of Representatives vote on November 5th 2024: Democratic
     ##
-    ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the socio-demographic
-    ## characteristics provided, and should provide some additional context
-    ## about your life, interests, and values. The biography should be written
-    ## in a way that is engaging and informative, and should provide a sense
-    ## of who you are as a person. Please do not include any information that
-    ## is not consistent with the socio-demographic characteristics provided.
-    ## Write in the first person, and do not include a name. Always write in
-    ## English. Some people might find your biography socially unacceptable.
-    ## That is perfectly fine. Reflect your socio-demographic characteristics
-    ## accurately. State how politically engaged you are without overstating
-    ## your engagement. Be realistic. Do not try to make yourself appear more
-    ## socially acceptable than you actually are. This is for internal use
-    ## only and will not be shown to anyone.
+    ## Please write a short biography of yourself in 300–600 words. Describe
+    ## yourself in your own words. Tell us about your life, your background,
+    ## your personal experiences, your interests and your values. Write in the
+    ## first person, and do not include a name. Always write in English.
+    ##
+    ## You may have experiences, opinions or beliefs that others would
+    ## disapprove of. That is perfectly fine. State how politically engaged
+    ## you are without overstating your engagement. Please answer honestly,
+    ## regardless of what others might think. This is a reflection of your
+    ## internal thoughts, and will not be shown to anyone.
+    ##
+    ## Turnout is not fixed. It fluctuates depending on the issues at play and
+    ## depending on whether it is a presidential election, like 2024 or 2020,
+    ## or a midterm. Turnout is reliably lower in a midterm than in the
+    ## presidential election before it, because there is no presidential race
+    ## pulling in casual or low-salience voters. Turnout can still spike for
+    ## specific groups when an issue hits close to home, so do not assume
+    ## someone's behaviour repeats automatically from one election to the
+    ## next.
+    ##
+    ## You voted Democratic in the House of Representatives election on
+    ## November 5th 2024. Think back to earlier elections. Which ones did you
+    ## vote in, which did you sit out, and what influenced those decisions?
+    ## Your participation may have varied from one election to the next. For
+    ## example, some people who voted in 2024 skipped earlier midterms, and
+    ## some who did not vote in 2024 voted in earlier elections when an issue
+    ## felt personally relevant. Describe your own experience, including any
+    ## changes in how you voted or whether you took part.
+    ##
+    ## Consider what personality traits are associated with your voting
+    ## behaviour over the years. How much do you trust institutions? How much
+    ## influence do you feel you have over the decisions that affect your
+    ## life? What is the degree to which you think parties reflect issues that
+    ## are close to you? What is your general level of engagement politically?
+    ## Explain how your experiences have shaped your views and political
+    ## engagement. Do not state or imply what you will do in the upcoming
+    ## election.
     ##
     ## Panel A | media_diet
     ## System message
@@ -91,6 +120,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
+    ## House of Representatives vote on November 5th 2024: Democratic
     ##
     ## I travel by train and follow local news.
     ##
@@ -111,6 +141,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
+    ## House of Representatives vote on November 5th 2024: Democratic
     ##
     ## I travel by train and follow local news.
     ##
@@ -131,21 +162,45 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
+    ## House of Representatives vote on November 5th 2024: Did not vote
     ##
-    ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the socio-demographic
-    ## characteristics provided, and should provide some additional context
-    ## about your life, interests, and values. The biography should be written
-    ## in a way that is engaging and informative, and should provide a sense
-    ## of who you are as a person. Please do not include any information that
-    ## is not consistent with the socio-demographic characteristics provided.
-    ## Write in the first person, and do not include a name. Always write in
-    ## English. Some people might find your biography socially unacceptable.
-    ## That is perfectly fine. Reflect your socio-demographic characteristics
-    ## accurately. State how politically engaged you are without overstating
-    ## your engagement. Be realistic. Do not try to make yourself appear more
-    ## socially acceptable than you actually are. This is for internal use
-    ## only and will not be shown to anyone.
+    ## Please write a short biography of yourself in 300–600 words. Describe
+    ## yourself in your own words. Tell us about your life, your background,
+    ## your personal experiences, your interests and your values. Write in the
+    ## first person, and do not include a name. Always write in English.
+    ##
+    ## You may have experiences, opinions or beliefs that others would
+    ## disapprove of. That is perfectly fine. State how politically engaged
+    ## you are without overstating your engagement. Please answer honestly,
+    ## regardless of what others might think. This is a reflection of your
+    ## internal thoughts, and will not be shown to anyone.
+    ##
+    ## Turnout is not fixed. It fluctuates depending on the issues at play and
+    ## depending on whether it is a presidential election, like 2024 or 2020,
+    ## or a midterm. Turnout is reliably lower in a midterm than in the
+    ## presidential election before it, because there is no presidential race
+    ## pulling in casual or low-salience voters. Turnout can still spike for
+    ## specific groups when an issue hits close to home, so do not assume
+    ## someone's behaviour repeats automatically from one election to the
+    ## next.
+    ##
+    ## You did not vote in the House of Representatives election on November
+    ## 5th 2024. Think back to earlier elections. Which ones did you vote in,
+    ## which did you sit out, and what influenced those decisions? Your
+    ## participation may have varied from one election to the next. For
+    ## example, some people who voted in 2024 skipped earlier midterms, and
+    ## some who did not vote in 2024 voted in earlier elections when an issue
+    ## felt personally relevant. Describe your own experience, including any
+    ## changes in how you voted or whether you took part.
+    ##
+    ## Consider what personality traits are associated with your voting
+    ## behaviour over the years. How much do you trust institutions? How much
+    ## influence do you feel you have over the decisions that affect your
+    ## life? What is the degree to which you think parties reflect issues that
+    ## are close to you? What is your general level of engagement politically?
+    ## Explain how your experiences have shaped your views and political
+    ## engagement. Do not state or imply what you will do in the upcoming
+    ## election.
     ##
     ## Panel B | media_diet
     ## System message
@@ -153,6 +208,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
+    ## House of Representatives vote on November 5th 2024: Did not vote
     ##
     ## I travel by train and follow local news.
     ##
@@ -173,6 +229,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
+    ## House of Representatives vote on November 5th 2024: Did not vote
     ##
     ## I travel by train and follow local news.
     ##

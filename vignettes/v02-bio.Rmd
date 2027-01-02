@@ -13,9 +13,12 @@ vignette: >
 
 ## Inspect the biography request offline
 
-The `bio()` step uses the earlier profile and the biography instructions.
-This local client checks the request and returns a short example. It never
-contacts a model. The real instructions request 300–600 words in the first
+Jonaitis mode (`jonaitis2026()`) currently supports US studies only.
+This guide runs its profile and biography steps separately to show how
+`past_vote` changes the instructions.
+The offline client prints the actual prompt and returns a fixed, hand-written
+sentence about a baker. That sentence lets us check where the reply is stored
+without calling a model. The real instructions request 300–600 words in the first
 person, without a name. Both runs print the full user message, wrapped
 for readability. Biography generation sends no separate system message
 or event documents.
@@ -24,16 +27,17 @@ or event documents.
 library(personagen)
 cell <- data.frame(age = 38, occupation = "Baker", past_vote = "Did not vote")
 day <- as.Date("2025-03-15")
+example_reply <- "I open the bakery before dawn and spend afternoons tending my garden."
 inspect <- function(module, prompt, system, documents) {
   stopifnot(module == "bio", is.null(system), is.null(documents))
   cat("User message\n")
   for (line in strsplit(prompt, "\n")[[1]]) {
     cat(paste(strwrap(line, 72), collapse = "\n"), "\n", sep = "")
   }
-  "I open the bakery before dawn and spend afternoons tending my garden."
+  return(example_reply)
 }
 p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
-p$bio
+stopifnot(identical(p$bio, example_reply))
 ```
 
 A generated United States profile that includes `past_vote` triggers the
@@ -53,8 +57,7 @@ A supplied biography skips the request entirely. In R it lives in
 ```{r}
 fixed <- generate_persona(cell, list(bio(p$bio)), day)
 stopifnot(identical(fixed$bio, p$bio))
-cat(as_system_prompt(fixed))
+cat("Hand-written example reply stored in fixed$bio\n", fixed$bio, sep = "")
 ```
 
-The assembled text is available during generation. Each component stays
-separate in the export.
+With a live client, the biography field would contain the model’s full reply.

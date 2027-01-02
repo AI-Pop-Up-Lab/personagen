@@ -13,21 +13,26 @@ vignette: >
 
 ## Prepare two people and their evidence
 
-`jonaitis2026()` combines the five built-in modules. The example uses
-fictional inputs, a fixed simulation day and a local client. It exercises
-the complete sequence without sending data to a service.
+Jonaitis mode (`jonaitis2026()`) currently supports US studies only.
+It combines the five built-in modules. For other countries, assemble
+the individual modules with the appropriate country, region and publishers.
+The example uses fictional inputs and a local client. Including `past_vote`
+in the profile activates the voting history questions. The two rows show
+how the wording changes for a voter and a nonvoter.
 
 ```{r}
 library(personagen)
 day <- as.Date("2025-03-15")
-cells <- data.frame(panel_id = c("A", "B"), state = c("Oregon", "Ohio"))
+cells <- data.frame(panel_id = c("A", "B"), state = c("Oregon", "Ohio"),
+                    past_vote = c("Democratic", "Did not vote"))
 events <- data.frame(date = day - 1:3, state = c("US", "Oregon", "Ohio"),
                      text = c("a rail strike", "a market reopening", "a flood"))
 sources <- paste0(letters[1:5], ".example")
 articles <- data.frame(date = day - 0:4, publisher = sources,
                        url = paste0("https://", sources, "/news"),
                        text = paste("Local report", 1:5))
-steps <- jonaitis2026(events, articles, fields = "state", publishers = sources)
+steps <- jonaitis2026(events, articles, fields = c("state", "past_vote"),
+                      publishers = sources)
 vapply(steps, function(step) step$name, "")
 ```
 

@@ -18,10 +18,16 @@ offline <- function(module, prompt, system, documents) {
   stopifnot(startsWith(profile_message, "You are a respondent from a survey panel recruited via random-digit dialing (RDD)."),
             grepl("You have the following socio-demographic characteristics:",
                   profile_message, fixed = TRUE),
-            !any(grepl("synthetic", c(prompt, system), ignore.case = TRUE)))
+            !any(grepl("synthetic|for internal use only|Reflect your socio-demographic",
+                       c(prompt, system), ignore.case = TRUE)),
+            !grepl("**", prompt, fixed = TRUE))
   switch(module,
     bio = {
-      stopifnot(grepl("Reflect your socio-demographic characteristics accurately.",
+      stopifnot(!grepl("invent|Be realistic|mechanical restatement|determined separately",
+                       prompt, ignore.case = TRUE),
+                grepl("Describe yourself in your own words.", prompt, fixed = TRUE),
+                grepl("How much do you trust institutions?", prompt, fixed = TRUE),
+                grepl("This is a reflection of your internal thoughts, and will not be shown to anyone.",
                       prompt, fixed = TRUE),
                 grepl("House of Representatives vote on November 5th 2024: Democratic", prompt),
                 grepl("You voted Democratic in the House of Representatives election on November 5th 2024", prompt), is.null(system))
@@ -162,11 +168,14 @@ client <- function(module, prompt, system, documents) {
 }
 run <- function(events) {
   articles <- transform(pool, publisher = domains[1])
-  steps <- jonaitis2026(events, articles, country = "Netherlands", country_code = "NL",
-                       fields = c(Language = "language"), region_field = "area",
-                       publishers = domains)
+  steps <- list(stratification_cell(country = "Netherlands", fields = c(Language = "language")),
+                bio(), media_diet(publishers = domains),
+                salient_events(events, country_code = "NL", region_field = "area"),
+                news_exposure(articles))
   generate_persona(survey, steps, day, client, seed = 42)
 }
+stopifnot(fails(jonaitis2026(wiki, pool, country = "Netherlands")),
+          fails(jonaitis2026(wiki, pool, country_code = "NL")))
 person <- run(list(events = wiki))
 stopifnot(identical(person$media_diet, domains), records(person)[[1]]$demographics$id == 18)
 if (requireNamespace("newsdragger", quietly = TRUE)) {

@@ -25,7 +25,7 @@ NewsDragger builds one inventory per day. For a live inventory,
 `news_pool(day - 0:6, publishers = "city.example")` would combine seven
 daily inventories and deduplicate URLs. Substitute a real domain for a
 live study. Use `news_pool(day)` for that day alone. This guide uses local
-invented rows so it makes no downloads.
+example rows so it makes no downloads.
 
 ```{r}
 library(personagen)

@@ -23,11 +23,11 @@ flowchart LR
 Run `citation("personagen")` in R for the installed version or
 `toBibtex(citation("personagen"))` for BibTeX.
 
-**APA**
+### APA
 
 Cerina, R., & Jonaitis, D. (2027). *PersonaGen* (Version 0.4.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/personagen)
 
-**BibTeX**
+### BibTeX
 
 ```bibtex
 @Manual{cerina_jonaitis_2027_personagen,
@@ -105,13 +105,15 @@ first$event_memories$text
 
 ## Configure a study
 
-Use `jonaitis2026(events, articles, ...)` for the full sequence or compose a
-list as above. The prompts adapt the research workflow. Inspect them in
+Jonaitis mode (`jonaitis2026()`) currently supports US studies only. It
+assumes a US survey panel, US election context and a US event catalogue.
+For other countries, compose a list of individual modules as above.
+Inspect the prompts in
 [inst/prompts](inst/prompts). Supply a value to skip a model request or add
 a custom step with `persona_module()`.
 
-- Set `country` to the display name and `country_code` to its two-letter code.
-  Defaults are United States and US. Use `fields` to choose and label any
+- For a custom workflow, set `country` in `stratification_cell()` and the
+  two-letter `country_code` in `salient_events()`. Use `fields` to choose and label any
   socio-demographic columns. By default all columns enter the profile, so explicitly
   exclude identifiers and sampling weights. A US profile that includes
   `past_vote` uses the 2024 House of Representatives election supplement.
@@ -146,7 +148,7 @@ works. Use the country code for national rows.
 
 ### Event selection
 
-> **Temporary event selection.** Replace the random sampler with a validated
+> Replace the random sampler with a validated
 > retrieval model before studying recall. See the [event selection vignette](vignettes/v04-event-selection.md).
 
 For each person, keep national and matching regional

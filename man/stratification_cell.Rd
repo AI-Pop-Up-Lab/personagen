@@ -28,7 +28,7 @@ jonaitis2026(
   count = weekly_count,
   country = "United States",
   fields = NULL,
-  country_code = if (country == "United States") "US" else NULL,
+  country_code = "US",
   region_field = NULL,
   cutoff = "2024-06-30",
   publishers = default_publishers()
@@ -38,7 +38,7 @@ jonaitis2026(
 \item{value}{Text for a profile, biography or event memory, or a character
 vector of publisher domains for a diet. NULL requests generation.}
 
-\item{country}{Country name for the profile.}
+\item{country}{Profile country. Jonaitis mode requires \code{"United States"}.}
 
 \item{fields}{Character vector of socio-demographic column names. Optional names
 supply display labels. Defaults to all columns. Only selected fields
@@ -47,8 +47,8 @@ appear in the generated profile. All input columns remain in the JSON Lines reco
 \item{events}{NewsDragger event table, collection result or JSON Lines path.
 Alternatively supply date, state (US or the cell label) and text.}
 
-\item{country_code}{Two-letter country code for event selection. Supply
-this explicitly for countries other than the United States.}
+\item{country_code}{Two-letter country code for event selection.
+Jonaitis mode requires \code{"US"}.}
 
 \item{region_field}{Cell column containing a subdivision code. By default
 use region if present, otherwise state. Missing regions get national events.}
@@ -67,6 +67,11 @@ articles to an integer draw size. See \code{\link[=news_exposure]{news_exposure(
 A module, or an ordered list of modules for \code{jonaitis2026()}.
 }
 \description{
+Jonaitis mode, \code{jonaitis2026()}, currently supports US studies only.
+For other countries, assemble the individual modules in a list and
+set the profile country, event geography and publisher domains separately.
+}
+\details{
 The prompts are based on Figures A.1 to A.3. A supplied value
 replaces the corresponding model call. Generated diets are checked against
 the specified outlets. Every row in the full workflow gets a media diet.

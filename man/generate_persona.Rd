@@ -27,7 +27,7 @@ generate_personas(
 \item{cell}{A single-row data frame with human-readable labels.}
 
 \item{modules}{Ordered list of modules from \code{\link[=persona_module]{persona_module()}} or
-\code{\link[=jonaitis2026]{jonaitis2026()}}.}
+the US-only preset \code{\link[=jonaitis2026]{jonaitis2026()}}.}
 
 \item{date}{Simulation date as a Date or ISO string.}
 

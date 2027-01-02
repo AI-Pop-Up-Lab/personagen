@@ -59,6 +59,10 @@ check_columns <- function(x, fields) {
 
 #' Build a persona using modules adapted from Jonaitis et al. (2026)
 #'
+#' Jonaitis mode, `jonaitis2026()`, currently supports US studies only.
+#' For other countries, assemble the individual modules in a list and
+#' set the profile country, event geography and publisher domains separately.
+#'
 #' The prompts are based on Figures A.1 to A.3. A supplied value
 #' replaces the corresponding model call. Generated diets are checked against
 #' the specified outlets. Every row in the full workflow gets a media diet.
@@ -72,12 +76,12 @@ check_columns <- function(x, fields) {
 #' An empty selection skips the request for event memories and leaves the text blank.
 #' Supplying an event memory directly bypasses selection.
 #'
-#' @param country Country name for the profile.
+#' @param country Profile country. Jonaitis mode requires `"United States"`.
 #' @param fields Character vector of socio-demographic column names. Optional names
 #'   supply display labels. Defaults to all columns. Only selected fields
 #'   appear in the generated profile. All input columns remain in the JSON Lines record.
-#' @param country_code Two-letter country code for event selection. Supply
-#'   this explicitly for countries other than the United States.
+#' @param country_code Two-letter country code for event selection.
+#'   Jonaitis mode requires `"US"`.
 #' @param region_field Cell column containing a subdivision code. By default
 #'   use region if present, otherwise state. Missing regions get national events.
 #' @param cutoff Last day excluded from the start of the evidence window.
@@ -208,10 +212,13 @@ media_diet <- function(value = NULL, publishers = default_publishers()) {
 #' @export
 jonaitis2026 <- function(events, articles, count = weekly_count,
                          country = "United States", fields = NULL,
-                         country_code = if (country == "United States") "US" else NULL,
+                         country_code = "US",
                          region_field = NULL, cutoff = "2024-06-30",
                          publishers = default_publishers()) {
-  check_text(country_code)
+  if (!identical(country, "United States") || !identical(country_code, "US")) {
+    stop("Jonaitis mode currently supports US studies only. ",
+         "For other countries, use a list of individual modules.")
+  }
   list(stratification_cell(country = country, fields = fields),
        bio(),
        media_diet(publishers = publishers),

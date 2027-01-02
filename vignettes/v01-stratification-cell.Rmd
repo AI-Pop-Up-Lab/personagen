@@ -16,8 +16,8 @@ vignette: >
 `stratification_cell()` formats a profile locally without calling a model.
 Choose the fields and display labels that fit your study.
 
-The Canadian example below is illustrative. The country, age and occupation
-come from this example. The names on the left of `fields` are display
+This Canadian example uses the standalone module. Jonaitis mode
+(`jonaitis2026()`) currently supports US studies only. The names on the left of `fields` are display
 labels. The values on the right are input column names.
 
 ```{r, comment=NA}

@@ -9,7 +9,7 @@
 #' @param cell A single-row data frame with human-readable labels.
 #' @param cells Data frame of sampled cells, one row per individual.
 #' @param modules Ordered list of modules from [persona_module()] or
-#'   [jonaitis2026()].
+#'   the US-only preset [jonaitis2026()].
 #' @param date Simulation date as a Date or ISO string.
 #' @param client Function of module, prompt, system and documents. Returns
 #'   one character string. Only called for model-generated modules.

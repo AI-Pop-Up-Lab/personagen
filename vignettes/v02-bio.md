@@ -3,24 +3,28 @@
 
 ## Inspect the biography request offline
 
-The `bio()` step uses the earlier profile and the biography
-instructions. This local client checks the request and returns a short
-example. It never contacts a model. The real instructions request
-300–600 words in the first person, without a name. Both runs print the
-full user message, wrapped for readability. Biography generation sends
-no separate system message or event documents.
+Jonaitis mode (`jonaitis2026()`) currently supports US studies only.
+This guide runs its profile and biography steps separately to show how
+`past_vote` changes the instructions. The offline client prints the
+actual prompt and returns a fixed, hand-written sentence about a baker.
+That sentence lets us check where the reply is stored without calling a
+model. The real instructions request 300–600 words in the first person,
+without a name. Both runs print the full user message, wrapped for
+readability. Biography generation sends no separate system message or
+event documents.
 
 ``` r
 library(personagen)
 cell <- data.frame(age = 38, occupation = "Baker", past_vote = "Did not vote")
 day <- as.Date("2025-03-15")
+example_reply <- "I open the bakery before dawn and spend afternoons tending my garden."
 inspect <- function(module, prompt, system, documents) {
   stopifnot(module == "bio", is.null(system), is.null(documents))
   cat("User message\n")
   for (line in strsplit(prompt, "\n")[[1]]) {
     cat(paste(strwrap(line, 72), collapse = "\n"), "\n", sep = "")
   }
-  "I open the bakery before dawn and spend afternoons tending my garden."
+  return(example_reply)
 }
 p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
 ```
@@ -34,20 +38,16 @@ p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
     ## occupation: Baker
     ## House of Representatives vote on November 5th 2024: Did not vote
     ##
-    ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the socio-demographic
-    ## characteristics provided, and should provide some additional context
-    ## about your life, interests, and values. The biography should be written
-    ## in a way that is engaging and informative, and should provide a sense
-    ## of who you are as a person. Please do not include any information that
-    ## is not consistent with the socio-demographic characteristics provided.
-    ## Write in the first person, and do not include a name. Always write in
-    ## English. Some people might find your biography socially unacceptable.
-    ## That is perfectly fine. Reflect your socio-demographic characteristics
-    ## accurately. State how politically engaged you are without overstating
-    ## your engagement. Be realistic. Do not try to make yourself appear more
-    ## socially acceptable than you actually are. This is for internal use
-    ## only and will not be shown to anyone.
+    ## Please write a short biography of yourself in 300–600 words. Describe
+    ## yourself in your own words. Tell us about your life, your background,
+    ## your personal experiences, your interests and your values. Write in the
+    ## first person, and do not include a name. Always write in English.
+    ##
+    ## You may have experiences, opinions or beliefs that others would
+    ## disapprove of. That is perfectly fine. State how politically engaged
+    ## you are without overstating your engagement. Please answer honestly,
+    ## regardless of what others might think. This is a reflection of your
+    ## internal thoughts, and will not be shown to anyone.
     ##
     ## Turnout is not fixed. It fluctuates depending on the issues at play and
     ## depending on whether it is a presidential election, like 2024 or 2020,
@@ -59,29 +59,26 @@ p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
     ## next.
     ##
     ## You did not vote in the House of Representatives election on November
-    ## 5th 2024. Using this as your anchor, invent a plausible voting history
-    ## for yourself across past elections, with some noise. Real people are
-    ## not perfectly consistent: some who voted in 2024 skipped past midterms,
-    ## and some who did not vote in 2024 have voted before when something felt
-    ## personally relevant to them. Invent this history yourself, and let it
-    ## feel like something a specific real person would have, not a clean
-    ## repeating pattern.
+    ## 5th 2024. Think back to earlier elections. Which ones did you vote in,
+    ## which did you sit out, and what influenced those decisions? Your
+    ## participation may have varied from one election to the next. For
+    ## example, some people who voted in 2024 skipped earlier midterms, and
+    ## some who did not vote in 2024 voted in earlier elections when an issue
+    ## felt personally relevant. Describe your own experience, including any
+    ## changes in how you voted or whether you took part.
     ##
     ## Consider what personality traits are associated with your voting
-    ## behaviour and your invented history. What is your likely trust in
-    ## institutions and your power to change things? What is the degree to
-    ## which you think parties reflect issues that are close to you? What is
-    ## your general level of engagement politically? This should all be
-    ## reflected in your biography, as a genuine personal trait, not a
-    ## mechanical restatement of your voting record. Do not state or imply
-    ## what you will do in the upcoming election. That will be determined
-    ## separately.
+    ## behaviour over the years. How much do you trust institutions? How much
+    ## influence do you feel you have over the decisions that affect your
+    ## life? What is the degree to which you think parties reflect issues that
+    ## are close to you? What is your general level of engagement politically?
+    ## Explain how your experiences have shaped your views and political
+    ## engagement. Do not state or imply what you will do in the upcoming
+    ## election.
 
 ``` r
-p$bio
+stopifnot(identical(p$bio, example_reply))
 ```
-
-    ## [1] "I open the bakery before dawn and spend afternoons tending my garden."
 
 A generated United States profile that includes `past_vote` triggers the
 2024 House of Representatives election supplement. Leave that field out
@@ -100,20 +97,16 @@ other <- generate_persona(cell, list(profile, bio()), day, inspect)
     ## age: 38
     ## occupation: Baker
     ##
-    ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the socio-demographic
-    ## characteristics provided, and should provide some additional context
-    ## about your life, interests, and values. The biography should be written
-    ## in a way that is engaging and informative, and should provide a sense
-    ## of who you are as a person. Please do not include any information that
-    ## is not consistent with the socio-demographic characteristics provided.
-    ## Write in the first person, and do not include a name. Always write in
-    ## English. Some people might find your biography socially unacceptable.
-    ## That is perfectly fine. Reflect your socio-demographic characteristics
-    ## accurately. State how politically engaged you are without overstating
-    ## your engagement. Be realistic. Do not try to make yourself appear more
-    ## socially acceptable than you actually are. This is for internal use
-    ## only and will not be shown to anyone.
+    ## Please write a short biography of yourself in 300–600 words. Describe
+    ## yourself in your own words. Tell us about your life, your background,
+    ## your personal experiences, your interests and your values. Write in the
+    ## first person, and do not include a name. Always write in English.
+    ##
+    ## You may have experiences, opinions or beliefs that others would
+    ## disapprove of. That is perfectly fine. State how politically engaged
+    ## you are without overstating your engagement. Please answer honestly,
+    ## regardless of what others might think. This is a reflection of your
+    ## internal thoughts, and will not be shown to anyone.
 
 ## Reuse a biography
 
@@ -123,10 +116,11 @@ A supplied biography skips the request entirely. In R it lives in
 ``` r
 fixed <- generate_persona(cell, list(bio(p$bio)), day)
 stopifnot(identical(fixed$bio, p$bio))
-cat(as_system_prompt(fixed))
+cat("Hand-written example reply stored in fixed$bio\n", fixed$bio, sep = "")
 ```
 
+    ## Hand-written example reply stored in fixed$bio
     ## I open the bakery before dawn and spend afternoons tending my garden.
 
-The assembled text is available during generation. Each component stays
-separate in the export.
+With a live client, the biography field would contain the model’s full
+reply.

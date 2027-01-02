@@ -1,7 +1,8 @@
 #' Build synthetic survey personae
 #'
 #' Start with [generate_persona()] for one row or [generate_personas()]
-#' for a sample. Choose steps with [jonaitis2026()] or [persona_module()].
+#' for a sample. Use [jonaitis2026()] for the US-only preset or assemble
+#' individual modules for other studies.
 #' Export personas and full stories as JSON Lines with [write_personas()].
 #'
 #' @section Citation:

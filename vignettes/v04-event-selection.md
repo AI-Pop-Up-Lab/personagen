@@ -1,17 +1,16 @@
 04 · Temporary random event selection
 ================
 
-**Replace this sampler and vignette when a validated retrieval model is
-available.** Random assignment is a placeholder for testing the
-pipeline. It cannot estimate what a person knows or how much they
-remember.
+Replace this sampler and vignette when a validated retrieval model is
+available. Random assignment is a placeholder for testing the pipeline.
+It cannot estimate what a person knows or how much they remember.
 
 ## From a shared catalogue to individual evidence
 
 Pass the NewsDragger collection, its `events` table or its JSON Lines
-file to `salient_events()` or `jonaitis2026()`. Keep the original
-catalogue so you can look up source revisions, attribution and licensing
-by event ID.
+file to `salient_events()` or the US-only `jonaitis2026()` preset. Keep
+the original catalogue so you can look up source revisions, attribution
+and licensing by event ID.
 
 1.  Filter to the study country and deduplicate NewsDragger IDs. Keep
     dated days and complete ranges starting after the cutoff and ending
@@ -30,7 +29,7 @@ by event ID.
 
 ## Inspect the draw offline
 
-This small invented catalogue uses the NewsDragger columns needed by the
+This small example catalogue uses the NewsDragger columns needed by the
 sampler. The mock client echoes event descriptions so you can check the
 assignment. The future entry must never appear.
 
