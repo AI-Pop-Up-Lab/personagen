@@ -29,7 +29,9 @@ commute <- persona_module("commute", function(p) {
 
 The second module needs a biography and the first result. Declaring both
 in `requires` lets the generator detect an ordering error before it calls
-the client. This client is an offline stand-in.
+the client. The commute calculation runs in R. Only the routine step
+calls the offline client. Compare the incoming messages with the assembled
+text after the example reply has been added.
 
 ```{r}
 routine <- persona_module("routine", function(p) {
@@ -40,11 +42,12 @@ routine <- persona_module("routine", function(p) {
 offline <- function(module, prompt, system, documents) {
   stopifnot(module == "routine", grepl("50-minute", prompt),
             grepl("bakery", system))
+  cat("System message\n", system, "\n\nUser message\n", prompt, "\n", sep = "")
   "I listen to local radio on the bus."
 }
 steps <- list(bio("I work at a bakery."), commute, routine)
 p <- generate_persona(cell, steps, "2025-03-15", client = offline)
-cat(as_system_prompt(p))
+cat("After the reply\n", as_system_prompt(p), sep = "")
 ```
 
 `include = TRUE` adds text to the internal prompt. Keep structured results

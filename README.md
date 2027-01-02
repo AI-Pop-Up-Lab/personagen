@@ -69,7 +69,9 @@ vignette("v04-event-selection", package = "personagen")
 
 [PersonaGen R reference manual](manual.pdf) · [Complete workflow](vignettes/v08-workflow.md)
 
-Each guide runs offline. The Markdown includes the computed output.
+Each guide runs offline. The rendered Markdown shows the messages passed
+to the example clients and the event documents supplied separately. Local
+steps explain when no prompt is sent. Guide 08 traces the full sequence.
 
 | Guide | R Markdown source |
 |---|---|

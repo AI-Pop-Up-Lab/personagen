@@ -16,7 +16,9 @@ vignette: >
 The `bio()` step uses the earlier profile and the biography instructions.
 This local client checks the request and returns a short example. It never
 contacts a model. The real instructions request 300–600 words in the first
-person, without a name.
+person, without a name. Both runs print the full user message, wrapped
+for readability. Biography generation sends no separate system message
+or event documents.
 
 ```{r}
 library(personagen)
@@ -24,9 +26,10 @@ cell <- data.frame(age = 38, occupation = "Baker", past_vote = "Did not vote")
 day <- as.Date("2025-03-15")
 inspect <- function(module, prompt, system, documents) {
   stopifnot(module == "bio", is.null(system), is.null(documents))
-  cat(strsplit(prompt, "\n\n", fixed = TRUE)[[1]][2], "\n")
-  cat("Includes US voting history instructions?",
-      grepl("You did not vote in the 2024 House", prompt), "\n")
+  cat("User message\n")
+  for (line in strsplit(prompt, "\n")[[1]]) {
+    cat(paste(strwrap(line, 72), collapse = "\n"), "\n", sep = "")
+  }
   "I open the bakery before dawn and spend afternoons tending my garden."
 }
 p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
@@ -44,7 +47,7 @@ other <- generate_persona(cell, list(profile, bio()), day, inspect)
 
 ## Reuse a biography
 
-A supplied biography works without a profile or client. In R it lives in
+A supplied biography skips the request entirely. In R it lives in
 `p$bio`. In the JSON Lines record the field is `biography`.
 
 ```{r}

@@ -11,6 +11,14 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+## Does news exposure use a prompt?
+
+No. In this example the media diet is supplied, R samples the articles,
+and a local lookup returns the text. The client below stops execution if
+any step tries to request a model response. When a model chooses the
+diet upstream, its prompt appears in guide 03. PersonaGen exports the
+selected stories for downstream cognition.
+
 ## Assemble a week from daily inventories
 
 NewsDragger builds one inventory per day. For a live inventory,
@@ -27,7 +35,9 @@ pool <- data.frame(date = day + c(-7, -6, -2, 0, 1, 0),
                    url = paste0("https://city.example/", 1:6))
 pool$url[6] <- "https://other.example/6"
 steps <- list(media_diet("city.example"), news_exposure(pool, minutes = 12))
-people <- generate_personas(data.frame(id = 1:2), steps, day, seed = 12)
+no_request <- function(...) stop("Unexpected model request")
+people <- generate_personas(data.frame(id = 1:2), steps, day,
+                            client = no_request, seed = 12)
 draw <- people[[1]]$news
 draw$articles[order(draw$articles$date), ]
 stopifnot(draw$eligible == 3, setequal(draw$articles$date, day - c(6, 2, 0)))

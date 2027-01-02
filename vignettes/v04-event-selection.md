@@ -46,11 +46,40 @@ catalogue <- data.frame(
 catalogue$end_date <- catalogue$date
 steps <- list(stratification_cell(), bio("I walk to work."),
               salient_events(catalogue))
+# The offline client records the evidence for each call.
+requests <- list()
 echo <- function(module, prompt, system, documents) {
+  # These people share a profile and date. Show the common messages once.
+  if (length(requests) == 0L) {
+    cat("System message\n", system, "\n\nUser message\n", sep = "")
+    writeLines(strwrap(prompt, 72))
+  } else {
+    stopifnot(identical(system, requests[[1]]$system),
+              identical(prompt, requests[[1]]$prompt))
+  }
+  requests[[length(requests) + 1L]] <<- list(system = system, prompt = prompt,
+                                            documents = documents)
   paste(vapply(documents, function(doc) doc$text, ""), collapse = " ")
 }
 people <- generate_personas(data.frame(state = rep("Oregon", 8)),
                             steps, "2025-03-15", client = echo, seed = 12)
+```
+
+    ## System message
+    ## You are a synthetic survey participant. You live in the United States.
+    ##
+    ## state: Oregon
+    ##
+    ## I walk to work.
+    ##
+    ## User message
+    ## Today is 2025-03-15. Using only the supplied events, describe in the
+    ## first person what you remember. Let your biography, interests and
+    ## attention to news guide what you recall. Do not invent details or
+    ## assume familiarity with every event. If nothing comes to mind, say so.
+    ## Use at most 200 words.
+
+``` r
 path <- tempfile(fileext = ".jsonl")
 write_personas(people, path)
 records <- lapply(readLines(path), jsonlite::fromJSON, simplifyVector = FALSE)
@@ -69,6 +98,42 @@ and `event_memories.text` holds the person’s account. A zero draw gives
 `[]`. Supplying text through `salient_events(value = ...)` bypasses
 sampling and gives `null` IDs. Use a fresh checkpoint directory when the
 catalogue or selection method changes.
+
+## Which documents accompany each request?
+
+The random selection itself runs locally. Only a nonempty selection
+triggers an event memories request. The client receives the documents
+separately from the two messages printed above. Match requests to people
+in generation order, skipping empty draws.
+
+``` r
+readers <- which(vapply(people, function(p) length(p$event_ids) > 0, logical(1)))
+stopifnot(length(requests) == length(readers), length(readers) > 0)
+for (i in seq_along(requests)) {
+  docs <- requests[[i]]$documents
+  person <- people[[readers[i]]]
+  stopifnot(identical(vapply(docs, function(d) d$id, ""), person$event_ids))
+  cat("Person", person$id, "\n")
+  for (doc in docs) cat(" ", doc$id, "|", doc$title, "|", doc$text, "\n")
+}
+```
+
+    ## Person 1
+    ##   market | 2025-03-01 US | The market opened.
+    ##   park | 2025-03-02 US-OR | The park closed.
+    ## Person 2
+    ##   park | 2025-03-02 US-OR | The park closed.
+    ## Person 3
+    ##   park | 2025-03-02 US-OR | The park closed.
+    ## Person 6
+    ##   market | 2025-03-01 US | The market opened.
+    ##   park | 2025-03-02 US-OR | The park closed.
+    ## Person 7
+    ##   park | 2025-03-02 US-OR | The park closed.
+    ##   market | 2025-03-01 US | The market opened.
+    ## Person 8
+    ##   park | 2025-03-02 US-OR | The park closed.
+    ##   market | 2025-03-01 US | The market opened.
 
 ## What should replace the sampler?
 

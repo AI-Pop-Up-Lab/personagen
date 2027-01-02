@@ -31,14 +31,31 @@ steps <- jonaitis2026(events, articles, fields = "state", publishers = sources)
 vapply(steps, function(step) step$name, "")
 ```
 
-## Run the sequence
+## Follow the requests in execution order
 
 The client below returns predictable strings. In a configured deployment,
 `azure_client()` routes ordinary chat and grounded event requests to their
 respective endpoints. Model replies can vary even with a fixed seed.
 
+Each biography request starts a new person. The client prints each
+message in full, wrapping long lines for readability. Event documents
+follow the messages as a separate list. Profile construction, random
+event selection, news sampling and JSON Lines export run without prompts.
+
 ```{r}
+panel <- 0L
 offline <- function(module, prompt, system, documents) {
+  if (module == "bio") panel <<- panel + 1L
+  cat("\nPanel", cells$panel_id[panel], "|", module, "\n")
+  if (!is.null(system)) cat("System message\n", system, "\n\n", sep = "")
+  cat("User message\n")
+  for (line in strsplit(prompt, "\n")[[1]]) {
+    cat(paste(strwrap(line, 72), collapse = "\n"), "\n", sep = "")
+  }
+  if (length(documents)) {
+    cat("Event documents\n")
+    for (doc in documents) cat(" ", doc$id, "|", doc$title, "|", doc$text, "\n")
+  }
   switch(module,
     bio = "I travel by train and follow local news.",
     media_diet = as.character(jsonlite::toJSON(sources)),
@@ -50,7 +67,8 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
 people[[1]]
 ```
 
-Use `workers` to process rows concurrently. A dedicated `checkpoint`
+This trace assumes the default single worker so requests stay in order.
+For ordinary generation use `workers` to process rows concurrently. A dedicated `checkpoint`
 directory and a fixed seed let you resume completed rows. Start a fresh
 directory whenever data, prompts, modules or model settings change.
 
