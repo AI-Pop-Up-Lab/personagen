@@ -42,7 +42,8 @@ people <- generate_personas(data.frame(state = rep("Oregon", 8)),
 ```
 
     ## System message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
     ##
@@ -127,6 +128,3 @@ stopifnot(is.null(fixed$event_ids))
 
 Supplied text bypasses date and geographic filtering. Check the source
 and timing yourself before using it in a historical simulation.
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

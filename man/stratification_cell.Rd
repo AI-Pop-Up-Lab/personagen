@@ -40,7 +40,7 @@ vector of publisher domains for a diet. NULL requests generation.}
 
 \item{country}{Country name for the profile.}
 
-\item{fields}{Character vector of demographic column names. Optional names
+\item{fields}{Character vector of socio-demographic column names. Optional names
 supply display labels. Defaults to all columns. Only selected fields
 appear in the generated profile. All input columns remain in the JSON Lines record.}
 
@@ -71,17 +71,15 @@ The prompts are based on Figures A.1 to A.3. A supplied value
 replaces the corresponding model call. Generated diets are checked against
 the specified outlets. Every row in the full workflow gets a media diet.
 }
-\details{
+\section{Event selection in salient_events()}{
+
+Random assignment is temporary. Replace it with a validated retrieval
+method before studying recall. See \code{vignette("v04-event-selection", package = "personagen")}.
+
 For each persona, draw a uniform count from zero through the eligible
 catalogue size, then sample that many events without replacement.
 An empty selection skips the request for event memories and leaves the text blank.
 Supplying an event memory directly bypasses selection.
-}
-\section{Temporary event selection}{
-
-\strong{Replace random event assignment with a validated retrieval model before
-using it to study recall.} The current sampler ignores personal relevance.
-See \code{vignette("v04-event-selection", package = "personagen")}.
 }
 
 \examples{

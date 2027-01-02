@@ -94,6 +94,3 @@ stopifnot(length(records) == nrow(cells),
 
 For large files, read one line at a time. Preserve the catalogue with the
 export so that assigned event IDs can be traced back to the source.
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

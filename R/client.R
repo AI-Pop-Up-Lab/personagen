@@ -10,7 +10,6 @@
 #'   documents selects the grounded event deployment in [azure_client()].
 #' @param parse Function converting the reply to a module value.
 #' @return A deferred model request.
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' hobby <- persona_module("hobby", function(p) {
 #'   request_text("Name one hobby in a short sentence.", p$system_prompt)
@@ -37,7 +36,6 @@ request_text <- function(prompt, system = NULL, documents = NULL, parse = identi
 #'   settings. Empty lists leave provider defaults in effect.
 #' @return Function taking module, prompt, system and documents, returning
 #'   a single string. Used by [generate_persona()].
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' client <- azure_client(chat_params = list(temperature = 0.7))
 #' @export

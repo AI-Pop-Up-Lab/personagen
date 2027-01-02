@@ -37,7 +37,7 @@ p$bio
 ```
 
 A generated United States profile that includes `past_vote` triggers the
-2024 House election supplement. Leave that field out of the profile for a
+2024 House of Representatives election supplement. Leave that field out of the profile for a
 study that does not use it.
 
 ```{r}
@@ -58,6 +58,3 @@ cat(as_system_prompt(fixed))
 
 The assembled text is available during generation. Each component stays
 separate in the export.
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

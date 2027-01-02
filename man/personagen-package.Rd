@@ -10,13 +10,6 @@ Start with \code{\link[=generate_persona]{generate_persona()}} for one row or \c
 for a sample. Choose steps with \code{\link[=jonaitis2026]{jonaitis2026()}} or \code{\link[=persona_module]{persona_module()}}.
 Export personas and full stories as JSON Lines with \code{\link[=write_personas]{write_personas()}}.
 }
-\section{Temporary event selection}{
-
-\strong{Replace random event assignment with a validated retrieval model before
-using it to study recall.} The current sampler ignores personal relevance.
-See \code{vignette("v04-event-selection", package = "personagen")}.
-}
-
 \section{Citation}{
 
 Use \code{citation("personagen")} for the installed software version. For the

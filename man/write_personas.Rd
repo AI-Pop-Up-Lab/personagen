@@ -15,19 +15,12 @@ write_personas(x, file)
 The file path, invisibly.
 }
 \description{
-JSON Lines schema 1.0 keeps demographics, profile, biography, event memories,
+JSON Lines schema 1.0 keeps socio-demographics, profile, biography, event memories,
 media diet, news exposure and settings separate. Omitted modules have no
 field. Custom results live under \code{custom}. The assembled prompt stays in R.
 The array \code{event_memories.event_ids} identifies assigned evidence, which
 may differ from recalled events. Supplied memories have null IDs.
 }
-\section{Temporary event selection}{
-
-\strong{Replace random event assignment with a validated retrieval model before
-using it to study recall.} The current sampler ignores personal relevance.
-See \code{vignette("v04-event-selection", package = "personagen")}.
-}
-
 \examples{
 p <- generate_persona(data.frame(id = 4), list(bio("I teach maths.")))
 path <- tempfile(fileext = ".jsonl")

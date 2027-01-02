@@ -31,13 +31,6 @@ messages and an api-key header. The event endpoint must accept Cohere
 v2 chat bodies with messages and documents and a bearer key.
 Keys are read from the environment at request time.
 }
-\section{Temporary event selection}{
-
-\strong{Replace random event assignment with a validated retrieval model before
-using it to study recall.} The current sampler ignores personal relevance.
-See \code{vignette("v04-event-selection", package = "personagen")}.
-}
-
 \examples{
 client <- azure_client(chat_params = list(temperature = 0.7))
 }

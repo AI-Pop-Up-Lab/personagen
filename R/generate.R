@@ -19,7 +19,6 @@
 #'   with unchanged inputs, modules and client. Supply an explicit seed.
 #' @return A persona or an ordered list of personae. Each holds the input
 #'   cell, date, module results, generation settings and system prompt.
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' cells <- data.frame(id = 1:2, work = c("gardener", "cook"))
 #' work <- persona_module("work", function(p) paste("I am a", p$cell$work),
@@ -161,7 +160,6 @@ check_text <- function(x) {
 #' @param x A persona.
 #' @return Text from included modules in execution order, separated by blank
 #'   lines. News and media diet remain separate by default.
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' p <- generate_persona(data.frame(id = 5), list(bio("I run a bakery.")))
 #' as_system_prompt(p)

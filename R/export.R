@@ -1,6 +1,6 @@
 #' Write one persona per JSON Lines record
 #'
-#' JSON Lines schema 1.0 keeps demographics, profile, biography, event memories,
+#' JSON Lines schema 1.0 keeps socio-demographics, profile, biography, event memories,
 #' media diet, news exposure and settings separate. Omitted modules have no
 #' field. Custom results live under `custom`. The assembled prompt stays in R.
 #' The array `event_memories.event_ids` identifies assigned evidence, which
@@ -9,7 +9,6 @@
 #' @param x One persona or the result of [generate_personas()].
 #' @param file Destination path for UTF-8 JSON Lines. Use a .jsonl suffix.
 #' @return The file path, invisibly.
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' p <- generate_persona(data.frame(id = 4), list(bio("I teach maths.")))
 #' path <- tempfile(fileext = ".jsonl")

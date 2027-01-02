@@ -13,10 +13,18 @@ pool <- data.frame(date = day + c(-1, 1, -2, -1, -2),
                    text = c('A "quote"\nand a second line', "Late", NA, "Copy", "Other"))
 
 offline <- function(module, prompt, system, documents) {
+  # The profile starts the biography request and later system messages.
+  profile_message <- if (module == "bio") prompt else system
+  stopifnot(startsWith(profile_message, "You are a respondent from a survey panel."),
+            grepl("You have the following socio-demographic characteristics:",
+                  profile_message, fixed = TRUE),
+            !any(grepl("synthetic", c(prompt, system), ignore.case = TRUE)))
   switch(module,
     bio = {
-      stopifnot(grepl("2024 House of Representatives vote: Democratic", prompt),
-                grepl("You voted Democratic in the 2024", prompt), is.null(system))
+      stopifnot(grepl("Reflect your socio-demographic characteristics accurately.",
+                      prompt, fixed = TRUE),
+                grepl("House of Representatives vote on November 5th 2024: Democratic", prompt),
+                grepl("You voted Democratic in the House of Representatives election on November 5th 2024", prompt), is.null(system))
       "I work in a library."
     },
     salient_events = {
@@ -99,7 +107,7 @@ for (vote in c("Democratic", "Republican", "Did not vote")) {
   p <- generate_persona(row, list(stratification_cell(), bio()), day,
                         client = function(module, prompt, ...) prompt)
   anchor <- if (vote == "Did not vote") "You did not vote" else paste("You voted", vote)
-  stopifnot(grepl(paste(anchor, "in the 2024 House of Representatives election."), p$bio,
+  stopifnot(grepl(paste(anchor, "in the House of Representatives election on November 5th 2024."), p$bio,
                   fixed = TRUE), !grepl("You voted Did", p$bio))
 }
 reason <- function(data) {
@@ -144,7 +152,7 @@ wiki <- data.frame(country = c("NL", "NL", "NL", "US", "NL", "NL", "NL"),
                    precision = c(rep("day", 4), "range", "month", "day"))
 domains <- paste0(letters[1:5], ".example")
 client <- function(module, prompt, system, documents) {
-  stopifnot(!grepl("private|House of Representatives|United States", paste(prompt, system)))
+  stopifnot(!grepl("private|House of Representatives vote on November 5th 2024|House of Representatives|United States", paste(prompt, system)))
   if (module == "bio") stopifnot(grepl("Language: Dutch", prompt))
   if (module == "media_diet") return(as.character(jsonlite::toJSON(domains)))
   if (module == "salient_events") {

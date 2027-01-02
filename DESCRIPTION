@@ -8,8 +8,7 @@ Authors@R: c(
     person("Danielius", "Jonaitis", role = "aut"))
 Description: Build individual survey personae from sampled population cells.
     Combine generated and supplied biographies, event memories and media
-    preferences. Export demographics, module outputs and full stories as JSON Lines.
-    Random event assignment is temporary and requires a validated replacement.
+    preferences. Export socio-demographics, module outputs and full stories as JSON Lines.
 License: MIT + file LICENSE
 URL: https://github.com/AI-Pop-Up-Lab/personagen
 BugReports: https://github.com/AI-Pop-Up-Lab/personagen/issues

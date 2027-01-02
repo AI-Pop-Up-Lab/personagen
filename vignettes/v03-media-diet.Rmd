@@ -64,6 +64,3 @@ record <- jsonlite::fromJSON(readLines(path), simplifyVector = FALSE)
 str(record$media_diet)
 stopifnot(identical(record$media_diet, list("city.example")))
 ```
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

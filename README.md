@@ -1,8 +1,5 @@
 # PersonaGen <img src="man/figures/logo.png" align="right" width="130" alt="PersonaGen robot logo">
 
-> **Temporary event selection.** Replace the random sampler with a validated
-> retrieval model before studying recall. See the [event selection vignette](vignettes/v04-event-selection.md).
-
 PersonaGen builds one synthetic survey participant per input row. Each person
 in the full workflow gets a biography, a media diet, event memories and a sample of
 news stories. The downstream cognition package chooses how to combine these
@@ -10,7 +7,7 @@ components into prompts, assigns judgment and answers questions.
 
 ```mermaid
 flowchart LR
-  cells[Selected demographics] --> profile[Profile]
+  cells[Selected socio-demographics] --> profile[Profile]
   profile --> bio[Biography]
   bio --> diet[Media diet]
   bio --> memory[Event memories]
@@ -44,8 +41,7 @@ Cerina, R., & Jonaitis, D. (2027). *PersonaGen* (Version 0.4.0) [Computer softwa
 
 If you use the research method behind `jonaitis2026()`, also cite
 Jonaitis et al. (2026), [*Polling Without People*](https://doi.org/10.1017/S1049096526103084),
-*PS: Political Science & Politics*. PersonaGen adapts the method and currently
-uses temporary random event selection.
+*PS: Political Science & Politics*. PersonaGen adapts the method.
 
 ## Install from GitHub
 
@@ -75,7 +71,7 @@ steps explain when no prompt is sent. Guide 08 traces the full sequence.
 
 | Guide | R Markdown source |
 |---|---|
-| [01 · Demographics and the persona profile](vignettes/v01-stratification-cell.md) | [v01-stratification-cell.Rmd](vignettes/v01-stratification-cell.Rmd) |
+| [01 · Socio-demographic characteristics and the persona profile](vignettes/v01-stratification-cell.md) | [v01-stratification-cell.Rmd](vignettes/v01-stratification-cell.Rmd) |
 | [02 · Biography generation](vignettes/v02-bio.md) | [v02-bio.Rmd](vignettes/v02-bio.Rmd) |
 | [03 · Media diet and publisher choice](vignettes/v03-media-diet.md) | [v03-media-diet.Rmd](vignettes/v03-media-diet.Rmd) |
 | [04 · Temporary random event selection](vignettes/v04-event-selection.md) | [v04-event-selection.Rmd](vignettes/v04-event-selection.Rmd) |
@@ -116,9 +112,9 @@ a custom step with `persona_module()`.
 
 - Set `country` to the display name and `country_code` to its two-letter code.
   Defaults are United States and US. Use `fields` to choose and label any
-  demographic columns. By default all columns enter the profile, so explicitly
+  socio-demographic columns. By default all columns enter the profile, so explicitly
   exclude identifiers and sampling weights. A US profile that includes
-  `past_vote` uses the 2024 House election supplement.
+  `past_vote` uses the 2024 House of Representatives election supplement.
 - Set `region_field` to the column holding ISO subdivision codes. By default
   PersonaGen looks for `region`, then `state`. US state names and abbreviations
   also work. Without a region only national entries qualify.
@@ -148,7 +144,12 @@ file from `write_wiki_events()`. Keep the source data with attribution and
 revision links. For small studies a table of `date`, `state` and `text` also
 works. Use the country code for national rows.
 
-**Temporary sampler.** For each person, keep national and matching regional
+### Event selection
+
+> **Temporary event selection.** Replace the random sampler with a validated
+> retrieval model before studying recall. See the [event selection vignette](vignettes/v04-event-selection.md).
+
+For each person, keep national and matching regional
 events after `cutoff` (default 2024-06-30) through the simulation day. Exclude
 uncertain dates, unfinished ranges and duplicate NewsDragger IDs. With N
 eligible events, choose a count uniformly from 0 through N and sample that
@@ -158,6 +159,8 @@ step. Relevance ranking remains open.
 
 Event dates alone cannot rule out
 later edits. Use archived revisions and article text for historical studies.
+
+### News exposure
 
 Each reader draws 0–120 daily minutes. The default weekly story count is
 minutes divided by four, rounded to the nearest integer with ties to even,
@@ -193,8 +196,7 @@ record, so a reader can process a population one person at a time. The export ex
 | `news_exposure` | `daily_minutes`, `eligible`, `status` and an `articles` array with full text and source fields |
 | `custom`, `settings` | Extra modules keyed by name, and generation metadata |
 
-The temporary random event sampler needs a validated replacement. Keep
-the source catalogue alongside the records to look up evidence IDs.
+Keep the source catalogue alongside the records to look up evidence IDs.
 
 Run `Rscript tests/pipeline.R` after installing the package to check the workflow offline.
 

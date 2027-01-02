@@ -24,13 +24,6 @@ Return this request from a \code{\link[=persona_module]{persona_module()}} funct
 supplies the same client used by the built-in modules. No network request
 is made until the step runs.
 }
-\section{Temporary event selection}{
-
-\strong{Replace random event assignment with a validated retrieval model before
-using it to study recall.} The current sampler ignores personal relevance.
-See \code{vignette("v04-event-selection", package = "personagen")}.
-}
-
 \examples{
 hobby <- persona_module("hobby", function(p) {
   request_text("Name one hobby in a short sentence.", p$system_prompt)

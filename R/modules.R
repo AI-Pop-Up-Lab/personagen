@@ -9,7 +9,6 @@
 #' @param requires Names of earlier fields needed by this step.
 #' @param include Append this step's text to the system prompt?
 #' @return A module for [generate_persona()].
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' job <- persona_module("job", function(p) p$cell$occupation,
 #'                       include = TRUE)
@@ -38,12 +37,13 @@ profile_prompt <- function(cell, country, fields) {
   if (is.null(labels)) labels <- rep("", length(fields))
   defaults <- gsub("_", " ", fields)
   if (country == "United States") {
-    defaults[fields == "past_vote"] <- "2024 House of Representatives vote"
+    defaults[fields == "past_vote"] <- "House of Representatives vote on November 5th 2024"
     country <- "the United States"
   }
   labels[labels == ""] <- defaults[labels == ""]
   values <- vapply(fields, function(field) as.character(cell[[field]]), character(1))
-  paste0("You are a synthetic survey participant. You live in ", country, ".\n\n",
+  paste0("You are a respondent from a survey panel. You live in ", country, ".\n",
+         "You have the following socio-demographic characteristics:\n\n",
          paste(labels, values, sep = ": ", collapse = "\n"))
 }
 
@@ -63,13 +63,17 @@ check_columns <- function(x, fields) {
 #' replaces the corresponding model call. Generated diets are checked against
 #' the specified outlets. Every row in the full workflow gets a media diet.
 #'
+#' @section Event selection in salient_events():
+#' Random assignment is temporary. Replace it with a validated retrieval
+#' method before studying recall. See `vignette("v04-event-selection", package = "personagen")`.
+#'
 #' For each persona, draw a uniform count from zero through the eligible
 #' catalogue size, then sample that many events without replacement.
 #' An empty selection skips the request for event memories and leaves the text blank.
 #' Supplying an event memory directly bypasses selection.
 #'
 #' @param country Country name for the profile.
-#' @param fields Character vector of demographic column names. Optional names
+#' @param fields Character vector of socio-demographic column names. Optional names
 #'   supply display labels. Defaults to all columns. Only selected fields
 #'   appear in the generated profile. All input columns remain in the JSON Lines record.
 #' @param country_code Two-letter country code for event selection. Supply
@@ -87,7 +91,6 @@ check_columns <- function(x, fields) {
 #' @param count Function converting daily minutes and number of eligible
 #'   articles to an integer draw size. See [news_exposure()].
 #' @return A module, or an ordered list of modules for `jonaitis2026()`.
-#' @inheritSection personagen-package Temporary event selection
 #' @examples
 #' steps <- list(bio("I work nights."), media_diet("cnn.com"))
 #' generate_persona(data.frame(id = 1), steps)
@@ -115,9 +118,9 @@ bio <- function(value = NULL) {
         "past_vote" %in% selected) {
       vote <- trimws(as.character(p$cell$past_vote))
       sentence <- if (tolower(vote) == "did not vote") {
-        "You did not vote in the 2024 House of Representatives election."
+        "You did not vote in the House of Representatives election on November 5th 2024."
       } else {
-        sprintf("You voted %s in the 2024 House of Representatives election.", vote)
+        sprintf("You voted %s in the House of Representatives election on November 5th 2024.", vote)
       }
       supplement <- sub("{vote_sentence}", sentence, template("us_vote"), fixed = TRUE)
       instructions <- paste(instructions, supplement, sep = "\n\n")

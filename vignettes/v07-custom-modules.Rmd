@@ -63,6 +63,3 @@ stopifnot(record$custom$commute$round_trip == 50,
           identical(record$custom$routine, p$routine),
           !"system_prompt" %in% names(record))
 ```
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

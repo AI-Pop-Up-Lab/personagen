@@ -64,28 +64,31 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel A | bio
     ## User message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United
+    ## States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
     ##
     ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the demographic characteristics
-    ## provided, and should provide some additional context about your life,
-    ## interests, and values. The biography should be written in a way that is
-    ## engaging and informative, and should provide a sense of who you are as
-    ## a person. Please do not include any information that is not consistent
-    ## with the demographic characteristics provided. Write in the first
-    ## person, and do not include a name. Always write in English. Some people
-    ## might find your biography socially unacceptable. That is perfectly
-    ## fine. Reflect your demographic characteristics accurately. State how
-    ## politically engaged you are without overstating your engagement. Be
-    ## realistic. Do not try to make yourself appear more socially acceptable
-    ## than you actually are. This is for internal use only and will not be
-    ## shown to anyone.
+    ## biography should be consistent with the socio-demographic
+    ## characteristics provided, and should provide some additional context
+    ## about your life, interests, and values. The biography should be written
+    ## in a way that is engaging and informative, and should provide a sense
+    ## of who you are as a person. Please do not include any information that
+    ## is not consistent with the socio-demographic characteristics provided.
+    ## Write in the first person, and do not include a name. Always write in
+    ## English. Some people might find your biography socially unacceptable.
+    ## That is perfectly fine. Reflect your socio-demographic characteristics
+    ## accurately. State how politically engaged you are without overstating
+    ## your engagement. Be realistic. Do not try to make yourself appear more
+    ## socially acceptable than you actually are. This is for internal use
+    ## only and will not be shown to anyone.
     ##
     ## Panel A | media_diet
     ## System message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
     ##
@@ -104,7 +107,8 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel A | salient_events
     ## System message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
     ##
@@ -122,28 +126,31 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel B | bio
     ## User message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United
+    ## States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
     ##
     ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the demographic characteristics
-    ## provided, and should provide some additional context about your life,
-    ## interests, and values. The biography should be written in a way that is
-    ## engaging and informative, and should provide a sense of who you are as
-    ## a person. Please do not include any information that is not consistent
-    ## with the demographic characteristics provided. Write in the first
-    ## person, and do not include a name. Always write in English. Some people
-    ## might find your biography socially unacceptable. That is perfectly
-    ## fine. Reflect your demographic characteristics accurately. State how
-    ## politically engaged you are without overstating your engagement. Be
-    ## realistic. Do not try to make yourself appear more socially acceptable
-    ## than you actually are. This is for internal use only and will not be
-    ## shown to anyone.
+    ## biography should be consistent with the socio-demographic
+    ## characteristics provided, and should provide some additional context
+    ## about your life, interests, and values. The biography should be written
+    ## in a way that is engaging and informative, and should provide a sense
+    ## of who you are as a person. Please do not include any information that
+    ## is not consistent with the socio-demographic characteristics provided.
+    ## Write in the first person, and do not include a name. Always write in
+    ## English. Some people might find your biography socially unacceptable.
+    ## That is perfectly fine. Reflect your socio-demographic characteristics
+    ## accurately. State how politically engaged you are without overstating
+    ## your engagement. Be realistic. Do not try to make yourself appear more
+    ## socially acceptable than you actually are. This is for internal use
+    ## only and will not be shown to anyone.
     ##
     ## Panel B | media_diet
     ## System message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
     ##
@@ -162,7 +169,8 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel B | salient_events
     ## System message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
     ##
@@ -226,6 +234,3 @@ stopifnot(length(records) == nrow(cells),
 
 For large files, read one line at a time. Preserve the catalogue with
 the export so that assigned event IDs can be traced back to the source.
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

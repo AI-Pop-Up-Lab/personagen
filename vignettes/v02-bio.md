@@ -26,26 +26,28 @@ p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
 ```
 
     ## User message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United
+    ## States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## age: 38
     ## occupation: Baker
-    ## 2024 House of Representatives vote: Did not vote
+    ## House of Representatives vote on November 5th 2024: Did not vote
     ##
     ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the demographic characteristics
-    ## provided, and should provide some additional context about your life,
-    ## interests, and values. The biography should be written in a way that is
-    ## engaging and informative, and should provide a sense of who you are as
-    ## a person. Please do not include any information that is not consistent
-    ## with the demographic characteristics provided. Write in the first
-    ## person, and do not include a name. Always write in English. Some people
-    ## might find your biography socially unacceptable. That is perfectly
-    ## fine. Reflect your demographic characteristics accurately. State how
-    ## politically engaged you are without overstating your engagement. Be
-    ## realistic. Do not try to make yourself appear more socially acceptable
-    ## than you actually are. This is for internal use only and will not be
-    ## shown to anyone.
+    ## biography should be consistent with the socio-demographic
+    ## characteristics provided, and should provide some additional context
+    ## about your life, interests, and values. The biography should be written
+    ## in a way that is engaging and informative, and should provide a sense
+    ## of who you are as a person. Please do not include any information that
+    ## is not consistent with the socio-demographic characteristics provided.
+    ## Write in the first person, and do not include a name. Always write in
+    ## English. Some people might find your biography socially unacceptable.
+    ## That is perfectly fine. Reflect your socio-demographic characteristics
+    ## accurately. State how politically engaged you are without overstating
+    ## your engagement. Be realistic. Do not try to make yourself appear more
+    ## socially acceptable than you actually are. This is for internal use
+    ## only and will not be shown to anyone.
     ##
     ## Turnout is not fixed. It fluctuates depending on the issues at play and
     ## depending on whether it is a presidential election, like 2024 or 2020,
@@ -56,14 +58,14 @@ p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
     ## someone's behaviour repeats automatically from one election to the
     ## next.
     ##
-    ## You did not vote in the 2024 House of Representatives election. Using
-    ## this as your anchor, invent a plausible voting history for yourself
-    ## across past elections, with some noise. Real people are not perfectly
-    ## consistent: some who voted in 2024 skipped past midterms, and some who
-    ## did not vote in 2024 have voted before when something felt personally
-    ## relevant to them. Invent this history yourself, and let it feel like
-    ## something a specific real person would have, not a clean repeating
-    ## pattern.
+    ## You did not vote in the House of Representatives election on November
+    ## 5th 2024. Using this as your anchor, invent a plausible voting history
+    ## for yourself across past elections, with some noise. Real people are
+    ## not perfectly consistent: some who voted in 2024 skipped past midterms,
+    ## and some who did not vote in 2024 have voted before when something felt
+    ## personally relevant to them. Invent this history yourself, and let it
+    ## feel like something a specific real person would have, not a clean
+    ## repeating pattern.
     ##
     ## Consider what personality traits are associated with your voting
     ## behaviour and your invented history. What is your likely trust in
@@ -82,8 +84,8 @@ p$bio
     ## [1] "I open the bakery before dawn and spend afternoons tending my garden."
 
 A generated United States profile that includes `past_vote` triggers the
-2024 House election supplement. Leave that field out of the profile for
-a study that does not use it.
+2024 House of Representatives election supplement. Leave that field out
+of the profile for a study that does not use it.
 
 ``` r
 profile <- stratification_cell(fields = c("age", "occupation"))
@@ -91,25 +93,27 @@ other <- generate_persona(cell, list(profile, bio()), day, inspect)
 ```
 
     ## User message
-    ## You are a synthetic survey participant. You live in the United States.
+    ## You are a respondent from a survey panel. You live in the United
+    ## States.
+    ## You have the following socio-demographic characteristics:
     ##
     ## age: 38
     ## occupation: Baker
     ##
     ## Please write a short biography of yourself in 300–600 words. The
-    ## biography should be consistent with the demographic characteristics
-    ## provided, and should provide some additional context about your life,
-    ## interests, and values. The biography should be written in a way that is
-    ## engaging and informative, and should provide a sense of who you are as
-    ## a person. Please do not include any information that is not consistent
-    ## with the demographic characteristics provided. Write in the first
-    ## person, and do not include a name. Always write in English. Some people
-    ## might find your biography socially unacceptable. That is perfectly
-    ## fine. Reflect your demographic characteristics accurately. State how
-    ## politically engaged you are without overstating your engagement. Be
-    ## realistic. Do not try to make yourself appear more socially acceptable
-    ## than you actually are. This is for internal use only and will not be
-    ## shown to anyone.
+    ## biography should be consistent with the socio-demographic
+    ## characteristics provided, and should provide some additional context
+    ## about your life, interests, and values. The biography should be written
+    ## in a way that is engaging and informative, and should provide a sense
+    ## of who you are as a person. Please do not include any information that
+    ## is not consistent with the socio-demographic characteristics provided.
+    ## Write in the first person, and do not include a name. Always write in
+    ## English. Some people might find your biography socially unacceptable.
+    ## That is perfectly fine. Reflect your socio-demographic characteristics
+    ## accurately. State how politically engaged you are without overstating
+    ## your engagement. Be realistic. Do not try to make yourself appear more
+    ## socially acceptable than you actually are. This is for internal use
+    ## only and will not be shown to anyone.
 
 ## Reuse a biography
 
@@ -126,6 +130,3 @@ cat(as_system_prompt(fixed))
 
 The assembled text is available during generation. Each component stays
 separate in the export.
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.

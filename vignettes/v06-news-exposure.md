@@ -78,6 +78,3 @@ excluded before sampling. A diet with no eligible stories stops
 generation. Check publisher coverage and dates. GDELT timestamps
 describe observation time. For historical studies use archived pages to
 avoid later edits.
-
-> **Temporary event selection.** Replace random event assignment with a
-> validated retrieval method before using PersonaGen to study recall.
