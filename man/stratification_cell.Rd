@@ -42,7 +42,7 @@ vector of publisher domains for a diet. NULL requests generation.}
 
 \item{fields}{Character vector of demographic column names. Optional names
 supply display labels. Defaults to all columns. Only selected fields
-appear in the generated profile. All input columns remain in both exports.}
+appear in the generated profile. All input columns remain in the JSON Lines record.}
 
 \item{events}{NewsDragger event table, collection result or JSON Lines path.
 Alternatively supply date, state (US or the cell label) and text.}

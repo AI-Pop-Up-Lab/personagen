@@ -71,7 +71,7 @@ check_columns <- function(x, fields) {
 #' @param country Country name for the profile.
 #' @param fields Character vector of demographic column names. Optional names
 #'   supply display labels. Defaults to all columns. Only selected fields
-#'   appear in the generated profile. All input columns remain in both exports.
+#'   appear in the generated profile. All input columns remain in the JSON Lines record.
 #' @param country_code Two-letter country code for event selection. Supply
 #'   this explicitly for countries other than the United States.
 #' @param region_field Cell column containing a subdivision code. By default

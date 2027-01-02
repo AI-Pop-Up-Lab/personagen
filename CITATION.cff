@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite PersonaGen when using this software."
+type: software
+title: PersonaGen
+version: "0.4.0"
+date-released: 2027-01-02
+authors:
+  - family-names: Cerina
+    given-names: Roberto
+  - family-names: Jonaitis
+    given-names: Danielius
+repository-code: "https://github.com/AI-Pop-Up-Lab/personagen"
+license: MIT

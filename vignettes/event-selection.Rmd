@@ -64,9 +64,7 @@ stopifnot(!"future" %in% unlist(ids))
 In JSON Lines, `event_memories.event_ids` lists the assigned evidence and
 `event_memories.text` holds the person's account. A zero draw gives `[]`.
 Supplying text through `salient_events(value = ...)` bypasses sampling and
-gives `null` IDs. The optional CSV uses `event_ids` and `salient_events`,
-omitting the draw columns for supplied text.
-
+gives `null` IDs.
 Use a fresh checkpoint directory when the catalogue or selection method changes.
 
 ## What should replace the sampler?

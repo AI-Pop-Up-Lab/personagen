@@ -2,3 +2,4 @@
 ^LICENSE\.md$
 ^AGENTS\.md$
 ^\.(agents|aws|codex)$
+^CITATION\.cff$

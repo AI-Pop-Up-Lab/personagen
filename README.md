@@ -21,10 +21,53 @@ flowchart LR
   jsonl --> cognition[Downstream cognition]
 ```
 
+## Suggested citation
+
+Run `citation("personagen")` in R for the installed version or
+`toBibtex(citation("personagen"))` for BibTeX.
+
+**APA**
+
+Cerina, R., & Jonaitis, D. (2027). *PersonaGen* (Version 0.4.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/personagen)
+
+**BibTeX**
+
+```bibtex
+@Manual{cerina_jonaitis_2027_personagen,
+  title   = {{PersonaGen}},
+  author  = {Roberto Cerina and Danielius Jonaitis},
+  year    = {2027},
+  note    = {R package version 0.4.0},
+  url     = {https://github.com/AI-Pop-Up-Lab/personagen}
+}
+```
+
+If you use the research method behind `jonaitis2026()`, also cite
+Jonaitis et al. (2026), [*Polling Without People*](https://doi.org/10.1017/S1049096526103084),
+*PS: Political Science & Politics*. PersonaGen adapts the method and currently
+uses temporary random event selection.
+
+## Install from GitHub
+
+Use R 4.1 or later. Install `remotes` once.
+
+```r
+install.packages("remotes")
+remotes::install_github("AI-Pop-Up-Lab/personagen", upgrade = "never")
+```
+
+To read the event selection guide inside R, install Pandoc, then run
+
+```r
+install.packages(c("knitr", "rmarkdown"))
+remotes::install_github("AI-Pop-Up-Lab/personagen", build_vignettes = TRUE,
+                        force = TRUE, upgrade = "never")
+vignette("event-selection", package = "personagen")
+```
+
 ## Try it offline
 
-Install with `remotes::install_github("AI-Pop-Up-Lab/personagen")` using R 4.1
-or later. This example supplies the text directly, so generation needs no keys.
+This example supplies the text directly, so generation needs no keys.
 
 ```r
 library(personagen)
@@ -118,9 +161,8 @@ to data, prompts, models or modules.
 
 ### JSON Lines for downstream cognition
 
-`write_personas()` defaults to JSON Lines. Each UTF-8 line is one complete
-record, so a reader can process a population one person at a time. Both
-exports exclude the assembled system prompt. Modules you skip have no field.
+`write_personas()` writes JSON Lines only. Each UTF-8 line is one complete
+record, so a reader can process a population one person at a time. The export excludes the assembled system prompt. Modules you skip have no field.
 
 | JSON field | Contents |
 |---|---|
@@ -135,22 +177,16 @@ exports exclude the assembled system prompt. Modules you skip have no field.
 The temporary random event sampler needs a validated replacement. Keep
 the source catalogue alongside the records to look up evidence IDs.
 
-### Optional CSV for analysis
+Run `Rscript tests/pipeline.R` after installing the package to check the workflow offline.
 
-Use `write_personas(people, "people.csv")` for a flat table. An explicit
-`format = "csv"` or `format = "jsonl"` overrides the filename. For existing
-scripts writing CSV to extensionless paths, add `format = "csv"`.
+## Related packages and support
 
-| CSV fields | Contents |
-|---|---|
-| `id`, `date`, `cell_*` | Row number, simulation day and every original input field |
-| `event_count`, `event_ids` | Temporary random draw size and IDs as a JSON array, for catalogue runs |
-| `profile`, `bio`, `salient_events` | Profile, biography and event memories |
-| `media_diet_1`, `media_diet_2`, … | One domain per column |
-| `news_minutes`, `news_eligible`, `news_count`, `news_status` | Daily time, available and selected counts, draw status |
-| `article_1_text`, `article_1_url`, … | Each article field by draw position, blank when absent |
-| `settings` | Generation metadata as JSON |
+- [SynthFrame](https://github.com/AI-Pop-Up-Lab/synthframe) extends and calibrates population frames. Sample one row per person before calling PersonaGen.
+- [NewsDragger](https://github.com/AI-Pop-Up-Lab/newsdragger) supplies event catalogues and news articles. Keep the source attribution and licensing information with your data.
 
-Custom modules get their own columns. Structured custom values use JSON.
-The in-memory persona retains its nested fields. Run `Rscript tests/pipeline.R`
-after installing the package to check the workflow offline.
+Use `citation("synthframe")` or `citation("newsdragger")` to cite the packages
+you used. See `help(package = "personagen")` for the function reference.
+To build the PDF manual from a checkout with R and LaTeX installed, run
+`R_RD4PDF=times,hyper R CMD Rd2pdf --no-preview --output=manual.pdf .`.
+
+[R source](R) · [Offline tests](tests) · [Report an issue](https://github.com/AI-Pop-Up-Lab/personagen/issues) · [MIT license](LICENSE.md)

@@ -2,16 +2,14 @@
 % Please edit documentation in R/export.R
 \name{write_personas}
 \alias{write_personas}
-\title{Write one persona per JSON Lines record or CSV row}
+\title{Write one persona per JSON Lines record}
 \usage{
-write_personas(x, file, format = NULL)
+write_personas(x, file)
 }
 \arguments{
 \item{x}{One persona or the result of \code{\link[=generate_personas]{generate_personas()}}.}
 
-\item{file}{Destination path. A .csv suffix selects CSV by default.}
-
-\item{format}{Either "jsonl" (default for all other paths) or "csv".}
+\item{file}{Destination path for UTF-8 JSON Lines. Use a .jsonl suffix.}
 }
 \value{
 The file path, invisibly.
@@ -22,11 +20,6 @@ media diet, news exposure and settings separate. Omitted modules have no
 field. Custom results live under \code{custom}. The assembled prompt stays in R.
 The array \code{event_memories.event_ids} identifies assigned evidence, which
 may differ from recalled events. Supplied memories have null IDs.
-}
-\details{
-CSV prefixes input columns with \code{cell_} and keeps module names. Outlets
-and articles are numbered in draw order. Shorter rows have blank trailing
-fields. Settings, event IDs and structured custom values use JSON.
 }
 \section{Temporary event selection}{
 
@@ -40,5 +33,4 @@ p <- generate_persona(data.frame(id = 4), list(bio("I teach maths.")))
 path <- tempfile(fileext = ".jsonl")
 write_personas(p, path)
 jsonlite::fromJSON(readLines(path)[1])$biography
-write_personas(p, tempfile(fileext = ".csv"))
 }
