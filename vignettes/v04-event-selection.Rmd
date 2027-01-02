@@ -1,8 +1,12 @@
 ---
-title: "Temporary random event selection"
-output: rmarkdown::html_vignette
+title: "04 · Temporary random event selection"
+output:
+  rmarkdown::html_vignette:
+    keep_md: true
+  rmarkdown::github_document:
+    html_preview: false
 vignette: >
-  %\VignetteIndexEntry{Temporary random event selection}
+  %\VignetteIndexEntry{04 · Temporary random event selection}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

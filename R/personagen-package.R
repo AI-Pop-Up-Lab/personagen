@@ -7,7 +7,7 @@
 #' @section Temporary event selection:
 #' **Replace random event assignment with a validated retrieval model before
 #' using it to study recall.** The current sampler ignores personal relevance.
-#' See `vignette("event-selection", package = "personagen")`.
+#' See `vignette("v04-event-selection", package = "personagen")`.
 #'
 #' @section Citation:
 #' Use `citation("personagen")` for the installed software version. For the

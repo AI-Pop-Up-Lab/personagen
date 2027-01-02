@@ -27,7 +27,7 @@ Include a text result in the system prompt with \code{include = TRUE}.
 
 \strong{Replace random event assignment with a validated retrieval model before
 using it to study recall.} The current sampler ignores personal relevance.
-See \code{vignette("event-selection", package = "personagen")}.
+See \code{vignette("v04-event-selection", package = "personagen")}.
 }
 
 \examples{

@@ -1,7 +1,7 @@
 # PersonaGen <img src="man/figures/logo.png" align="right" width="130" alt="PersonaGen robot logo">
 
 > **Temporary event selection.** Replace the random sampler with a validated
-> retrieval model before studying recall. See the [event selection vignette](vignettes/event-selection.Rmd).
+> retrieval model before studying recall. See the [event selection vignette](vignettes/v04-event-selection.md).
 
 PersonaGen builds one synthetic survey participant per input row. Each person
 in the full workflow gets a biography, a media diet, event memories and a sample of
@@ -56,14 +56,31 @@ install.packages("remotes")
 remotes::install_github("AI-Pop-Up-Lab/personagen", upgrade = "never")
 ```
 
-To read the event selection guide inside R, install Pandoc, then run
+To read the guides inside R, install Pandoc, then run
 
 ```r
 install.packages(c("knitr", "rmarkdown"))
 remotes::install_github("AI-Pop-Up-Lab/personagen", build_vignettes = TRUE,
                         force = TRUE, upgrade = "never")
-vignette("event-selection", package = "personagen")
+vignette("v04-event-selection", package = "personagen")
 ```
+
+## Guides and reference
+
+[PersonaGen R reference manual](manual.pdf) · [Complete workflow](vignettes/v08-workflow.md)
+
+Each guide runs offline. The Markdown includes the computed output.
+
+| Guide | R Markdown source |
+|---|---|
+| [01 · Demographics and the persona profile](vignettes/v01-stratification-cell.md) | [v01-stratification-cell.Rmd](vignettes/v01-stratification-cell.Rmd) |
+| [02 · Biography generation](vignettes/v02-bio.md) | [v02-bio.Rmd](vignettes/v02-bio.Rmd) |
+| [03 · Media diet and publisher choice](vignettes/v03-media-diet.md) | [v03-media-diet.Rmd](vignettes/v03-media-diet.Rmd) |
+| [04 · Temporary random event selection](vignettes/v04-event-selection.md) | [v04-event-selection.Rmd](vignettes/v04-event-selection.Rmd) |
+| [05 · Event memories from assigned evidence](vignettes/v05-event-memories.md) | [v05-event-memories.Rmd](vignettes/v05-event-memories.Rmd) |
+| [06 · Weekly news exposure and article retrieval](vignettes/v06-news-exposure.md) | [v06-news-exposure.Rmd](vignettes/v06-news-exposure.Rmd) |
+| [07 · Adding a custom persona module](vignettes/v07-custom-modules.md) | [v07-custom-modules.Rmd](vignettes/v07-custom-modules.Rmd) |
+| [08 · From sampled rows to JSON Lines](vignettes/v08-workflow.md) | [v08-workflow.Rmd](vignettes/v08-workflow.Rmd) |
 
 ## Try it offline
 
@@ -186,7 +203,15 @@ Run `Rscript tests/pipeline.R` after installing the package to check the workflo
 
 Use `citation("synthframe")` or `citation("newsdragger")` to cite the packages
 you used. See `help(package = "personagen")` for the function reference.
-To build the PDF manual from a checkout with R and LaTeX installed, run
-`R_RD4PDF=times,hyper R CMD Rd2pdf --no-preview --output=manual.pdf .`.
+To refresh the help, install the checkout, render the guides and build the
+manual, run these commands from the repository root with roxygen2, knitr,
+rmarkdown, Pandoc and LaTeX installed.
+
+```sh
+Rscript -e 'roxygen2::roxygenise()'
+R CMD INSTALL .
+Rscript tools/render-guides.R
+R_RD4PDF=times,hyper R CMD Rd2pdf --no-preview --force --output=manual.pdf .
+```
 
 [R source](R) · [Offline tests](tests) · [Report an issue](https://github.com/AI-Pop-Up-Lab/personagen/issues) · [MIT license](LICENSE.md)

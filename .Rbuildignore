@@ -3,3 +3,5 @@
 ^AGENTS\.md$
 ^\.(agents|aws|codex)$
 ^CITATION\.cff$
+^manual\.pdf$
+^vignettes/.*\.md$
