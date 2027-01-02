@@ -236,6 +236,6 @@ Socket workers need loopback permission. Build the manual separately.
 Maintain paired Rmd and GitHub md for each module plus the complete workflow.
 Model guides capture the actual messages using offline clients. Keep full
 prompts visible, regenerate after changes, and update tests, REPLICATION.md,
-README and manual together. The original logo and the copy in man/figures
-are intentional. The paper, comparison, GitHub renderings and handover
+README and manual together. The original logo stays in the repository root.
+The paper, comparison, GitHub renderings and handover
 remain in Git but are excluded from the package build.
