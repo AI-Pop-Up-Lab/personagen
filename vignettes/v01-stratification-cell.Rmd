@@ -11,30 +11,10 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-## The socio-demographic block in Figure A.1
-
-[Jonaitis et al. (2026)](https://doi.org/10.1017/S1049096526103084)
-open their prompt with the following template (appendix, Figure A.1,
-page A–1). The country and six socio-demographic values are placeholders.
-
-```text
-You are a synthetic persona in a synthetic survey panel. You live in
-{country}. You have the following demographic characteristics:
-
-Age: {row['age']}
-Race: {row['race']}
-Gender: {row['gender']}
-State: {row['state']}
-Education Level: {row['education_level']}
-2024 congressional election vote: {row['past_vote']}
-```
-
 ## How PersonaGen builds a profile
 
 `stratification_cell()` formats a profile locally without calling a model.
-PersonaGen opens with “You are a respondent from a survey panel.”
-Each study can choose its own fields. For a US profile, the default label for `past_vote` is
-“House of Representatives vote on November 5th 2024”.
+Choose the fields and display labels that fit your study.
 
 The Canadian example below is illustrative. The country, age and occupation
 come from this example. The names on the left of `fields` are display
