@@ -19,7 +19,7 @@ p <- generate_persona(cell, list(profile), date = "2025-03-15")
 cat(p$profile)
 ```
 
-    You are a respondent from a survey panel. You live in Canada.
+    You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in Canada.
     You have the following socio-demographic characteristics:
 
     Age: 38

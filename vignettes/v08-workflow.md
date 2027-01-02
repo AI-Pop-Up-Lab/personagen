@@ -64,8 +64,8 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel A | bio
     ## User message
-    ## You are a respondent from a survey panel. You live in the United
-    ## States.
+    ## You are a respondent from a survey panel recruited via random-digit
+    ## dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
@@ -87,7 +87,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel A | media_diet
     ## System message
-    ## You are a respondent from a survey panel. You live in the United States.
+    ## You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
@@ -107,7 +107,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel A | salient_events
     ## System message
-    ## You are a respondent from a survey panel. You live in the United States.
+    ## You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Oregon
@@ -126,8 +126,8 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel B | bio
     ## User message
-    ## You are a respondent from a survey panel. You live in the United
-    ## States.
+    ## You are a respondent from a survey panel recruited via random-digit
+    ## dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
@@ -149,7 +149,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel B | media_diet
     ## System message
-    ## You are a respondent from a survey panel. You live in the United States.
+    ## You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio
@@ -169,7 +169,7 @@ people <- generate_personas(cells, steps, day, client = offline, seed = 12)
     ##
     ## Panel B | salient_events
     ## System message
-    ## You are a respondent from a survey panel. You live in the United States.
+    ## You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## state: Ohio

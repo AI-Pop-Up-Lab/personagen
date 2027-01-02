@@ -15,7 +15,7 @@ pool <- data.frame(date = day + c(-1, 1, -2, -1, -2),
 offline <- function(module, prompt, system, documents) {
   # The profile starts the biography request and later system messages.
   profile_message <- if (module == "bio") prompt else system
-  stopifnot(startsWith(profile_message, "You are a respondent from a survey panel."),
+  stopifnot(startsWith(profile_message, "You are a respondent from a survey panel recruited via random-digit dialing (RDD)."),
             grepl("You have the following socio-demographic characteristics:",
                   profile_message, fixed = TRUE),
             !any(grepl("synthetic", c(prompt, system), ignore.case = TRUE)))

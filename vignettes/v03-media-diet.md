@@ -36,7 +36,7 @@ p <- generate_persona(cell, steps, day, client = choose)
 ```
 
     ## System message
-    ## You are a respondent from a survey panel. You live in the United States.
+    ## You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## occupation: Baker

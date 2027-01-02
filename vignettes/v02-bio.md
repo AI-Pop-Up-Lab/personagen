@@ -26,8 +26,8 @@ p <- generate_persona(cell, list(stratification_cell(), bio()), day, inspect)
 ```
 
     ## User message
-    ## You are a respondent from a survey panel. You live in the United
-    ## States.
+    ## You are a respondent from a survey panel recruited via random-digit
+    ## dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## age: 38
@@ -93,8 +93,8 @@ other <- generate_persona(cell, list(profile, bio()), day, inspect)
 ```
 
     ## User message
-    ## You are a respondent from a survey panel. You live in the United
-    ## States.
+    ## You are a respondent from a survey panel recruited via random-digit
+    ## dialing (RDD). You live in the United States.
     ## You have the following socio-demographic characteristics:
     ##
     ## age: 38

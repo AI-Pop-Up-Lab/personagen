@@ -42,7 +42,7 @@ profile_prompt <- function(cell, country, fields) {
   }
   labels[labels == ""] <- defaults[labels == ""]
   values <- vapply(fields, function(field) as.character(cell[[field]]), character(1))
-  paste0("You are a respondent from a survey panel. You live in ", country, ".\n",
+  paste0("You are a respondent from a survey panel recruited via random-digit dialing (RDD). You live in ", country, ".\n",
          "You have the following socio-demographic characteristics:\n\n",
          paste(labels, values, sep = ": ", collapse = "\n"))
 }
